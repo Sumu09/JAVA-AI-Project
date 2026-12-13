@@ -34,6 +34,7 @@ Thumbs.db
 
 # Large model weights (keep labels.txt)
 model/*.keras
+model/*.h5
 model/backup/
 images/
 
