@@ -670,7 +670,7 @@ public class SpeciesInfo {
             "Tropical and subtropical forest edges, grasslands, and flowering canopies",
             "Indo-Malayan, Oriental, and South Asian bioregions",
             "Distinctive butterfly species belonging to the Hesperiidae family. Exhibiting specialized wing markings and high visual acuity.",
-            "dataset/train/070_Seseria_sambara_sambara/0700001.png"
+            "dataset/train/070_Seseria_sambara_sambara/0700004.jpg"
         ));
 
         METADATA.put(Species.SPECIES_071, new Details(
@@ -922,7 +922,7 @@ public class SpeciesInfo {
             "High montane broadleaf canopy, cloud forest ridges above 2,000 meters",
             "Eastern Himalayas, Assam hill ranges, Arunachal Pradesh, Vietnam",
             "The legendary Kaiser-i-Hind, one of the world's most revered swallowtails with brilliant iridescent green scales and double tails.",
-            "dataset/train/098_Teinopalpus_imperialis/0980001.jpg"
+            "dataset/train/098_Teinopalpus_imperialis/0980014.jpg"
         ));
 
         METADATA.put(Species.SPECIES_099, new Details(

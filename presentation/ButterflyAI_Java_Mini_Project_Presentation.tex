@@ -1,0 +1,590 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% ============================================================
+% Assamese Cultural & Ecological Color Palette
+% ============================================================
+\definecolor{KazirangaEmerald}{HTML}{1B4D3E}
+\definecolor{DeepForest}{HTML}{0F291E}
+\definecolor{MugaGold}{HTML}{C59B27}
+\definecolor{GamusaRed}{HTML}{D62828}
+\definecolor{WarmIvory}{HTML}{FCFBF7}
+\definecolor{CreamTint}{HTML}{F7F4EC}
+\definecolor{LightEmerald}{HTML}{E8F3EE}
+\definecolor{CharcoalInk}{HTML}{1E293B}
+\definecolor{MutedSlate}{HTML}{52606D}
+
+% Beamer Theme Configuration
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamercolor{background canvas}{bg=WarmIvory}
+\setbeamercolor{normal text}{fg=CharcoalInk}
+\setbeamercolor{structure}{fg=KazirangaEmerald}
+\setbeamercolor{frametitle}{bg=KazirangaEmerald,fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=MugaGold}
+\setbeamercolor{palette primary}{bg=KazirangaEmerald,fg=white}
+\setbeamercolor{palette secondary}{bg=DeepForest,fg=white}
+\setbeamercolor{palette tertiary}{bg=MugaGold,fg=DeepForest}
+\setbeamercolor{block title}{bg=KazirangaEmerald,fg=white}
+\setbeamercolor{block body}{bg=CreamTint,fg=CharcoalInk}
+\setbeamercolor{block title alerted}{bg=GamusaRed,fg=white}
+\setbeamercolor{block body alerted}{bg=CreamTint,fg=CharcoalInk}
+\setbeamercolor{block title example}{bg=MugaGold,fg=DeepForest}
+\setbeamercolor{block body example}{bg=LightEmerald,fg=CharcoalInk}
+\setbeamercolor{itemize item}{fg=KazirangaEmerald}
+\setbeamercolor{itemize subitem}{fg=MugaGold}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% Custom Frametitle with Muga Gold accent rule
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.95cm,dp=0.22cm,leftskip=0.55cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+    \ifx\insertframesubtitle\@empty\else
+      \hfill{\footnotesize\color{MugaGold}\textbf{\insertframesubtitle}}
+    \fi
+  \end{beamercolorbox}
+  \nointerlineskip
+  {\color{MugaGold}\hrule height 2pt}
+}
+
+% Custom Footline
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.72\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.5cm]{palette secondary}%
+    \color{white}\tiny ButterflyAI — Java Mini Project  |  Rare Butterfly Species Classifier (Assam \& Northeast India)
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.28\paperwidth,ht=2.4ex,dp=1ex,rightskip=0.5cm,right]{palette primary}%
+    \color{MugaGold}\tiny\textbf{Slide \insertframenumber{} / \inserttotalframenumber}
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% Metadata
+\title[ButterflyAI — Java Mini Project]{ButterflyAI: Rare Butterfly Species Classifier}
+\subtitle{Assam \& Northeast India Biodiversity Identification System}
+\author{Java Swing Control Center \textbullet{} Embedded JDK HttpServer \textbullet{} MobileNetV2 Bridge}
+\institute{Java Mini Project Presentation}
+\date{125 Species \textbullet{} 4,067 Curated Images \textbullet{} Offline-First Architecture}
+
+\begin{document}
+
+% ============================================================
+% SLIDE 1: TITLE SLIDE
+% ============================================================
+{
+\setbeamercolor{background canvas}{bg=DeepForest}
+\begin{frame}[plain,c]
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      {\color{MugaGold}\rule{2.8cm}{2pt}}\\[0.25cm]
+      {\footnotesize\color{MugaGold}\textbf{JAVA MINI PROJECT PRESENTATION}}\\[0.35cm]
+      {\Huge\color{white}\textbf{ButterflyAI:}}\\[0.15cm]
+      {\LARGE\color{white}\textbf{Rare Butterfly Species Classifier}}\\[0.35cm]
+      {\normalsize\color{LightEmerald}Assam \& Northeast India Biodiversity Identification System}\\
+      {\small\color{CreamTint}Java Swing Launcher \textbullet{} Embedded \texttt{HttpServer} \textbullet{} TensorFlow MobileNetV2}\\[0.55cm]
+      \begin{tabular}{@{}ll@{}}
+        \colorbox{KazirangaEmerald}{\parbox{3.5cm}{\centering\color{MugaGold}\textbf{125 Species}\\\color{white}\tiny 4 Lepidoptera Families}} &
+        \colorbox{KazirangaEmerald}{\parbox{3.5cm}{\centering\color{MugaGold}\textbf{4,067 Images}\\\color{white}\tiny Audited Active Dataset}} \\[0.45cm]
+        \colorbox{KazirangaEmerald}{\parbox{3.5cm}{\centering\color{MugaGold}\textbf{Java 17 / 21}\\\color{white}\tiny Zero-Container Server}} &
+        \colorbox{KazirangaEmerald}{\parbox{3.5cm}{\centering\color{MugaGold}\textbf{Offline-First}\\\color{white}\tiny Dual AI + Java Fallback}}
+      \end{tabular}\\[0.45cm]
+      {\footnotesize\color{CreamTint}\textit{Featured Specimen: \textbf{Euthalia zubeengargi} (Zubeen's Baron, 2024, Panbari Reserve Forest, Assam)}}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{center}
+        \fcolorbox{MugaGold}{CreamTint}{%
+          \begin{minipage}{0.92\linewidth}
+            \centering
+            \vspace{0.15cm}
+            \includegraphics[width=\linewidth,height=3.4cm,keepaspectratio]{images/specimen_hero_and_sample_euthalia_zubeengargi.jpg}\\[0.1cm]
+            {\scriptsize\color{DeepForest}\textbf{\textit{Euthalia zubeengargi}} (Zubeen's Baron)}\\[0.2cm]
+            \includegraphics[width=0.47\linewidth,height=2.1cm,keepaspectratio]{images/specimen_sample_teinopalpus_imperialis_kaiser_i_hind.jpg}\hfill
+            \includegraphics[width=0.47\linewidth,height=2.1cm,keepaspectratio]{images/specimen_sample_lamproptera_curius_dragontail.jpg}\\[0.08cm]
+            {\tiny\color{KazirangaEmerald}\textbf{Kaiser-i-Hind} \hspace{1.2cm} \textbf{White Dragontail}}
+            \vspace{0.12cm}
+          \end{minipage}
+        }
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+}
+
+% ============================================================
+% SLIDE 2: TABLE OF CONTENTS
+% ============================================================
+\begin{frame}{Table of Contents}{Roadmap}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Part I: Problem, Goals \& Architecture}
+        \begin{enumerate}
+          \item \textbf{Introduction \& Problem Statement} \\{\footnotesize Need for offline Assam Lepidoptera identification}
+          \item \textbf{Objectives} \\{\footnotesize 125-class recognition, dual UI, zero-crash engine}
+          \item \textbf{Technology Stack \& Requirements} \\{\footnotesize Java 17/21, Swing, HttpServer, MobileNetV2}
+          \item \textbf{System Design \& Architecture} \\{\footnotesize End-to-end data flow \& UML class design}
+          \item \textbf{Key Modules \& Features} \\{\footnotesize Upload/paste classifier, Top-5 scores, 125-species catalog}
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Part II: Engineering, Demo \& Outcomes}
+        \begin{enumerate}
+          \setcounter{enumi}{5}
+          \item \textbf{Implementation Highlights} \\{\footnotesize OOP/Enums, SwingWorker, WebP parser, IPC}
+          \item \textbf{Demo / Output Screenshots} \\{\footnotesize Home hero, specimen upload, live AI detection, catalog}
+          \item \textbf{Testing \& Challenges} \\{\footnotesize WebP decoding fix \& SHA-256 quarantine (4,498 $\rightarrow$ 4,067)}
+          \item \textbf{Conclusion \& Future Scope} \\{\footnotesize Summary \& roadmap to pure JVM ONNX / mobile}
+          \item \textbf{References \& Q\&A} \\{\footnotesize Citations, datasets, and open floor}
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 3: 1. INTRODUCTION & PROBLEM STATEMENT
+% ============================================================
+\begin{frame}{1. Introduction \& Problem Statement}{Section 1}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{What is ButterflyAI?}
+        \begin{itemize}
+          \item Hybrid \textbf{Java desktop + web application} paired with a \textbf{MobileNetV2} deep learning pipeline.
+          \item Expanded from 10 Leeds Butterfly classes to \textbf{125 species} across \textit{Papilionidae}, \textit{Nymphalidae}, \textit{Lycaenidae}, and \textit{Hesperiidae}.
+          \item Operates \textbf{100\% offline} via an embedded local server (\texttt{localhost:8080}).
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Problem Statement \& Field Need}
+        \begin{itemize}
+          \item \textbf{Biodiversity Hotspot:} Assam forests (Kaziranga, Dehing Patkai, Barail) shelter rare canopy/bamboo endemics.
+          \item \textbf{Cryptic Wing Patterns:} Ventral bands and Batesian mimicry make manual sight ID error-prone.
+          \item \textbf{Connectivity \& Data Noise:} Field sites lack cloud access, and scraped datasets suffer from leakage and duplicates.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{exampleblock}{Spotlight: Endemic Assam Taxa}
+        \centering
+        \begin{tabular}{@{}cc@{}}
+          \includegraphics[width=0.44\linewidth,height=1.75cm,keepaspectratio]{images/specimen_hero_and_sample_euthalia_zubeengargi.jpg} &
+          \includegraphics[width=0.44\linewidth,height=1.75cm,keepaspectratio]{images/specimen_sample_teinopalpus_imperialis_kaiser_i_hind.jpg} \\
+          {\tiny \textbf{Zubeen's Baron} (\textit{E. zubeengargi})} & {\tiny \textbf{Kaiser-i-Hind} (\textit{T. imperialis})} \\[0.1cm]
+          \includegraphics[width=0.44\linewidth,height=1.75cm,keepaspectratio]{images/specimen_sample_lamproptera_curius_dragontail.jpg} &
+          \includegraphics[width=0.44\linewidth,height=1.75cm,keepaspectratio]{images/specimen_sample_troides_aeacus_golden_birdwing.jpg} \\
+          {\tiny \textbf{White Dragontail} (\textit{L. curius})} & {\tiny \textbf{Golden Birdwing} (\textit{T. aeacus})} \\
+        \end{tabular}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 4: 2. OBJECTIVES
+% ============================================================
+\begin{frame}{2. Project Objectives}{Section 2}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. 125-Class Visual Recognition}
+        Classify field photos across species IDs \texttt{001}--\texttt{125} in \texttt{PNG}, \texttt{JPG}, \texttt{JPEG}, and \texttt{WEBP} formats normalized to $224\times224$ RGB tensors.
+      \end{block}
+      \begin{block}{2. Dual Swing + Web Architecture}
+        Provide a Swing Control Center (\texttt{ButterflyClassifierApp}) managing an embedded HTTP server (\texttt{ButterflyWebServer}) and Assamese-themed web UI.
+      \end{block}
+      \begin{block}{3. Zero-Crash Dual Inference Engine}
+        Run primary TensorFlow/Keras MobileNetV2 predictions via Python bridge, with automatic pure-Java fallback if weights or Python are absent.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{4. Full 7-Rank Taxonomy \& Habitat Store}
+        Deliver Kingdom-to-Species classification, Assam micro-habitat notes, distribution records, and an interactive 125-species catalog.
+      \end{block}
+      \begin{block}{5. Forensic Dataset Decontamination}
+        Eliminate crawler noise, duplicates, and train-test leakage through deterministic SHA-256 hashing and reversible quarantine (\texttt{pipeline/}).
+      \end{block}
+      \begin{block}{6. One-Command Local Retraining}
+        Support two-phase transfer learning via \texttt{./train.sh} (\texttt{train\_model.py}), exporting \texttt{.keras}, \texttt{.h5}, and \texttt{labels.txt}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 5: 3. TECHNOLOGY STACK & REQUIREMENTS
+% ============================================================
+\begin{frame}{3. Technology Stack \& Requirements}{Section 3}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{2.3cm}p{5.2cm}X@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Technologies \& Libraries} & \textbf{Role in ButterflyAI} \\
+    \midrule
+    Language \& Build & Java JDK 17/21, Maven (\texttt{pom.xml}), \texttt{build.sh}/\texttt{run.sh} & Compilation, asset packaging, cross-platform launch \\
+    Desktop GUI & Java Swing \& AWT (\texttt{JFrame}, \texttt{SwingWorker}, \texttt{Desktop}) & Control Center window, port probing, browser launch \\
+    Embedded Server & JDK \texttt{com.sun.net.httpserver.HttpServer} + \texttt{FixedThreadPool(8)} & Multi-threaded static \& REST server (zero external jars) \\
+    Web Frontend & HTML5, CSS3 (Assamese cultural palette), ES6 JS & Drag/drop \& paste uploader, Top-5 bars, 125-species catalog \\
+    AI / ML Pipeline & Python 3.12 (\texttt{.venv}), TensorFlow/Keras MobileNetV2, Pillow, NumPy & Two-phase training (\texttt{train\_model.py}) \& inference bridge \\
+    Data \& Knowledge & \texttt{Species.java} enum, \texttt{SpeciesInfo.java}, \texttt{species\_master.csv} & Offline taxonomy store (no external MySQL/DB required) \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.15cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{IDE \& Runtime Compatibility}
+        Compatible with \textbf{IntelliJ IDEA}, \textbf{Eclipse}, and \textbf{NetBeans} via standard Maven layout (\texttt{pom.xml} targeting Java 21; Zulu JDK 17 verified).
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Embedded REST Endpoints}
+        \texttt{GET /} (static UI) \textbullet{} \texttt{GET /api/species} (125 JSON records) \textbullet{} \texttt{POST /api/classify} (Top-5 inference) \textbullet{} \texttt{GET /api/sample}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 6: 4. SYSTEM DESIGN & ARCHITECTURE (FLOWCHART)
+% ============================================================
+\begin{frame}{4. System Design \& End-to-End Architecture}{Section 4}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.65cm and 0.6cm,
+    box/.style={rectangle, rounded corners=4pt, draw=KazirangaEmerald, thick, fill=white, text width=2.85cm, minimum height=1.75cm, align=center, font=\scriptsize},
+    goldbox/.style={rectangle, rounded corners=4pt, draw=MugaGold, thick, fill=CreamTint, text width=2.85cm, minimum height=1.75cm, align=center, font=\scriptsize},
+    subbox/.style={rectangle, rounded corners=4pt, draw=DeepForest, thick, fill=LightEmerald, text width=3.9cm, minimum height=1.55cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2.5mm]}, thick, color=KazirangaEmerald}
+  ]
+    \node[goldbox] (ui) {\textbf{1. Web Frontend}\\\texttt{index.html + app.js}\\Upload / Paste Image\\Instant \texttt{FileReader} Preview\\\texttt{POST /api/classify}};
+    \node[box, right=of ui] (srv) {\textbf{2. ButterflyWebServer}\\\texttt{HttpServer} (8 threads)\\Multipart \& Header Parser\\WebP \texttt{VP8/VP8L/VP8X} Dims\\Temp Specimen File};
+    \node[goldbox, right=of srv] (mod) {\textbf{3. SpeciesModel}\\Dual Inference Router\\Primary: Python TF Bridge\\Fallback: Pure Java Color/ID};
+    \node[box, right=of mod] (res) {\textbf{4. Taxonomy Enrichment}\\\texttt{SpeciesInfo} Lookup\\Top-5 Sorted Scores\\7-Rank Taxonomy + Habitat};
+
+    \draw[arr] (ui) -- (srv);
+    \draw[arr] (srv) -- (mod);
+    \draw[arr] (mod) -- (res);
+
+    \node[subbox, below=0.75cm of ui, xshift=1.3cm] (swing) {\textbf{Swing Control Center}\\(\texttt{ButterflyClassifierApp})\\\texttt{SwingWorker} async startup\\Auto-port scan \texttt{8080..8129}\\Launches system browser};
+    \node[subbox, right=0.55cm of swing] (py) {\textbf{Python TensorFlow Bridge}\\(\texttt{scripts/predict\_image.py})\\MobileNetV2 \texttt{.keras / .h5}\\$224\times224$ RGB Tensor\\JSON Top-125 Probabilities};
+    \node[subbox, right=0.55cm of py] (pipe) {\textbf{Offline Training \& Audit}\\\texttt{train\_model.py} (2-phase)\\\texttt{DatasetPreparer.java} (80/20)\\\texttt{pipeline/tools/} SHA-256 Audit};
+
+    \draw[arr, dashed] (swing) -- (srv);
+    \draw[arr] (mod) -- (py);
+  \end{tikzpicture}
+\end{frame}
+
+% ============================================================
+% SLIDE 7: 4. UML CLASS STRUCTURE
+% ============================================================
+\begin{frame}{4. UML Class Structure \& Package Design}{Section 4}
+  \centering
+  \begin{tikzpicture}[
+    uml/.style={rectangle, draw=KazirangaEmerald, thick, fill=white, text width=4.25cm, align=left, font=\tiny},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=MugaGold}
+  ]
+    \node[uml] (app) at (0,2.3) {
+      \colorbox{KazirangaEmerald}{\parbox{4.05cm}{\color{white}\textbf{ButterflyClassifierApp <<JFrame>>}}}\\
+      \texttt{- model: SpeciesModel}\\
+      \texttt{- webServer: ButterflyWebServer}\\
+      \texttt{- serverPort: int}\\
+      {\color{KazirangaEmerald}\rule{\linewidth}{0.5pt}}\\
+      \texttt{+ initApp(): void [SwingWorker]}\\
+      \texttt{- findAvailablePort(int): int}\\
+      \texttt{- openBrowser(): void}
+    };
+
+    \node[uml] (srv) at (4.9,2.3) {
+      \colorbox{KazirangaEmerald}{\parbox{4.05cm}{\color{white}\textbf{ButterflyWebServer}}}\\
+      \texttt{- port: int}\\
+      \texttt{- model: SpeciesModel}\\
+      \texttt{- server: HttpServer}\\
+      {\color{KazirangaEmerald}\rule{\linewidth}{0.5pt}}\\
+      \texttt{+ start(): void [8-thread pool]}\\
+      \texttt{- isWebP(byte[]): boolean}\\
+      \texttt{- getWebPDimensions(byte[]): int[]}
+    };
+
+    \node[uml] (mod) at (9.8,2.3) {
+      \colorbox{KazirangaEmerald}{\parbox{4.05cm}{\color{white}\textbf{SpeciesModel}}}\\
+      \texttt{- modelPath: String}\\
+      {\color{KazirangaEmerald}\rule{\linewidth}{0.5pt}}\\
+      \texttt{+ predict(File, BufferedImage)}\\
+      \texttt{- predictWithPythonBridge(File)}\\
+      \texttt{- parsePredictionsJson(String)}\\
+      \texttt{- predictFallback(File, BufferedImage)}
+    };
+
+    \node[uml] (sp) at (0,-0.4) {
+      \colorbox{DeepForest}{\parbox{4.05cm}{\color{white}\textbf{Species <<Enum>>}}}\\
+      \texttt{SPECIES\_001 .. SPECIES\_125}\\
+      \texttt{- id, scientificName, commonName}\\
+      {\color{DeepForest}\rule{\linewidth}{0.5pt}}\\
+      \texttt{+ getById(String): Species}
+    };
+
+    \node[uml] (info) at (4.9,-0.4) {
+      \colorbox{DeepForest}{\parbox{4.05cm}{\color{white}\textbf{SpeciesInfo}}}\\
+      \texttt{- INFO\_MAP: Map<Species, Details>}\\
+      {\color{DeepForest}\rule{\linewidth}{0.5pt}}\\
+      \texttt{+ getDetails(Species): Details}\\
+      {\tiny 7-rank taxonomy, habitat, samplePath}
+    };
+
+    \node[uml] (prep) at (9.8,-0.4) {
+      \colorbox{DeepForest}{\parbox{4.05cm}{\color{white}\textbf{DatasetPreparer \& Python}}}\\
+      \texttt{+ prepareDataset(): void (80/20)}\\
+      {\color{DeepForest}\rule{\linewidth}{0.5pt}}\\
+      \texttt{scripts/predict\_image.py}\\
+      \texttt{train\_model.py (MobileNetV2)}
+    };
+
+    \draw[arr] (app) -- (srv);
+    \draw[arr] (srv) -- (mod);
+    \draw[arr] (srv) -- (info);
+    \draw[arr] (info) -- (sp);
+    \draw[arr] ([xshift=-0.8cm]mod.south) -- ++(0,-0.32) -| ([xshift=0.8cm]sp.north);
+  \end{tikzpicture}
+\end{frame}
+
+% ============================================================
+% SLIDE 8: 5. KEY MODULES & FEATURES
+% ============================================================
+\begin{frame}{5. Key Modules \& Core Features}{Section 5}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Multi-Mode Specimen Upload}
+        \begin{itemize}
+          \item Browse, drag-and-drop, or clipboard paste (\texttt{Ctrl+V}/\texttt{Cmd+V}).
+          \item Supports \texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}, and \texttt{.webp} (up to 20 MB).
+          \item Instant client-side \texttt{FileReader} preview + pixel resolution readout.
+        \end{itemize}
+      \end{block}
+      \begin{block}{AI Detection \& Top-5 Confidence}
+        \begin{itemize}
+          \item Runs MobileNetV2 via \texttt{POST /api/classify}.
+          \item Visualizes Primary Match score, Top-5 ranked alternatives, and Assam habitat notes.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{7-Rank Taxonomy \& Assam Catalog}
+        \begin{itemize}
+          \item Full Kingdom--Species hierarchy backed by \texttt{SpeciesInfo.java}.
+          \item Searchable 125-species catalog (\texttt{GET /api/species}) with family filter pills (\textit{Papilionidae}, \textit{Nymphalidae}, \textit{Lycaenidae}, \textit{Hesperiidae}).
+        \end{itemize}
+      \end{block}
+      \begin{block}{Rare Field Samples \& Retraining}
+        \begin{itemize}
+          \item 6 one-click rare Assam sample chips served via \texttt{/api/sample}.
+          \item Two-phase MobileNetV2 retraining (\texttt{train\_model.py}) + SHA-256 audit pipeline.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 9: 6. IMPLEMENTATION HIGHLIGHTS
+% ============================================================
+\begin{frame}{6. Implementation Highlights — Core Java Concepts}{Section 6}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{OOP, Enums \& Encapsulation}
+        \texttt{Species} enum stores 125 typed constants (\texttt{SPECIES\_001}--\texttt{125}) with \texttt{getById()}. Nested immutable classes \texttt{SpeciesInfo.Details} and \texttt{PredictionResult} encapsulate taxonomy and scores.
+      \end{block}
+      \begin{block}{Multithreading \& Swing Concurrency}
+        \texttt{SwingWorker<Void, Void>} runs model checks and server boot off the Swing EDT. \texttt{ButterflyWebServer} serves concurrent HTTP calls via \texttt{Executors.newFixedThreadPool(8)}.
+      \end{block}
+      \begin{block}{File I/O \& Custom Binary WebP Parser}
+        Custom \texttt{isWebP()} and \texttt{getWebPDimensions()} parse RIFF \texttt{VP8}, \texttt{VP8L}, and \texttt{VP8X} chunks from byte arrays since JDK \texttt{ImageIO} lacks native WebP support.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Subprocess IPC \& Regex JSON Parsing}
+        \texttt{SpeciesModel} invokes \texttt{.venv/bin/python scripts/predict\_image.py} via \texttt{ProcessBuilder}, reads UTF-8 output with \texttt{BufferedReader}, and parses JSON via \texttt{Pattern}.
+      \end{block}
+      \begin{block}{Collections \& Seeded Splitting}
+        \texttt{HashMap<Species, Details>}, \texttt{ArrayList<PredictionResult>}, lambda comparator sorting, and \texttt{Collections.shuffle(files, new Random(42))} in \texttt{DatasetPreparer}.
+      \end{block}
+      \begin{alertblock}{Defensive Exception Handling}
+        \texttt{try-with-resources} streams, \texttt{ServerSocket} auto-port probing (\texttt{8080}--\texttt{8129}), JSON errors (\texttt{400/405/500}), and automatic \texttt{predictFallback()}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 10: 7. DEMO / SCREENSHOTS (PART 1)
+% ============================================================
+\begin{frame}{7. Demo \& Output Screenshots — Home \& Specimen Upload}{Section 7}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\includegraphics[width=0.98\linewidth,height=4.3cm,keepaspectratio]{images/01_home_hero_landing_page.png}}\\[0.18cm]
+      {\small\color{KazirangaEmerald}\textbf{Step 1: Home Hero Landing Page}}\\[0.08cm]
+      {\scriptsize Assamese cultural theme (Warm Silk Ivory, Muga Gold, Jaapi SVG) featuring \textit{Euthalia zubeengargi} and live pipeline metrics.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\includegraphics[width=0.98\linewidth,height=4.3cm,keepaspectratio]{images/03_identify_uploaded_image_preview.png}}\\[0.18cm]
+      {\small\color{KazirangaEmerald}\textbf{Step 2: Uploaded Specimen Preview}}\\[0.08cm]
+      {\scriptsize Unseen test-split photo (\texttt{0810117.jpg}, $736 \times 610$ px, $0.3$ MB) previewed client-side with Replace/Remove/Identify controls.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 11: 7. DEMO / SCREENSHOTS (PART 2)
+% ============================================================
+\begin{frame}{7. Demo \& Output Screenshots — Live AI Detection}{Section 7}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\includegraphics[width=0.98\linewidth,height=4.3cm,keepaspectratio]{images/04_identify_species_detection_result_zubeens_baron.png}}\\[0.18cm]
+      {\small\color{KazirangaEmerald}\textbf{Result 1: Zubeen's Baron (95.3\% Match)}}\\[0.08cm]
+      {\scriptsize Top-5 distribution (\textit{E. zubeengargi} 95.3\%, Blue Baron 2.4\%), Panbari habitat notes, and 7-rank biological taxonomy grid.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\includegraphics[width=0.98\linewidth,height=4.3cm,keepaspectratio]{images/05_identify_sample_detection_result_kaiser_i_hind.png}}\\[0.18cm]
+      {\small\color{KazirangaEmerald}\textbf{Result 2: Kaiser-i-Hind Sample (54.1\% Match)}}\\[0.08cm]
+      {\scriptsize One-click rare sample chip (\textit{Teinopalpus imperialis}, $996 \times 924$ px) identifying \textit{Papilionidae} and montane cloud forest habitat.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 12: 7. DEMO / SCREENSHOTS (PART 3)
+% ============================================================
+\begin{frame}{7. Demo \& Output Screenshots — 125-Species Assam Catalog}{Section 7}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\includegraphics[width=0.98\linewidth,height=4.3cm,keepaspectratio]{images/06_assam_catalog_all_125_species.png}}\\[0.18cm]
+      {\small\color{KazirangaEmerald}\textbf{125-Species Assam Lepidoptera Catalog}}\\[0.08cm]
+      {\scriptsize Fetched from \texttt{GET /api/species} with verified thumbnails, family badges, natural history summaries, and direct test shortcuts.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \fbox{\includegraphics[width=0.98\linewidth,height=4.3cm,keepaspectratio]{images/07_assam_catalog_filtered_papilionidae.png}}\\[0.18cm]
+      {\small\color{KazirangaEmerald}\textbf{Dynamic Search \& Papilionidae Filter}}\\[0.08cm]
+      {\scriptsize Taxonomic family filter pills isolate swallowtails and birdwings (\textit{Graphium agamemnon}, \textit{Papilio paris}, \textit{Troides aeacus}).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 13: 8. TESTING & CHALLENGES
+% ============================================================
+\begin{frame}{8. Testing Methodology \& Challenges Solved}{Section 8}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{alertblock}{Engineering Challenges \& Fixes}
+        \begin{itemize}
+          \item \textbf{WebP Not Supported by Java \texttt{ImageIO}:} Built custom RIFF \texttt{VP8/VP8L/VP8X} byte parser and preserved \texttt{.webp} extensions for Pillow.
+          \item \textbf{Dataset Contamination \& Leakage:} Audited 4,498 images; reversibly quarantined 431 files (196 leaks, 209 duplicates, 8 banners, 18 non-butterfly diagrams).
+          \item \textbf{Port Collisions \& Missing Weights:} Added \texttt{ServerSocket} auto-port scan (\texttt{8080}--\texttt{8129}) and pure Java fallback evaluator.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{exampleblock}{Verification Matrix}
+        \begin{itemize}
+          \item Phase 1 Audit: \textbf{10 / 10 checks PASS} (413 files)
+          \item Phase 3B Purge: \textbf{11 / 11 checks PASS} (+18 files)
+          \item Byte Conservation: \textbf{1,140.56 MB exact match}
+          \item Active Classes: \textbf{125 train / 125 test} (0 empty)
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{0.15cm}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}Xccc@{}}
+        \toprule
+        \textbf{Split} & \textbf{Orig.} & \textbf{Quar.} & \textbf{Clean} \\
+        \midrule
+        Train & 3,277 & -182 & \textbf{3,095} \\
+        Test & 1,221 & -249 & \textbf{972} \\
+        Quarantine & 0 & +431 & 431 \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 14: 9. CONCLUSION & FUTURE SCOPE
+% ============================================================
+\begin{frame}{9. Conclusion \& Future Scope}{Section 9}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Conclusion \& Key Outcomes}
+        \begin{itemize}
+          \item Delivered an \textbf{offline-first Java + AI} desktop and web platform built on Swing, JDK \texttt{HttpServer}, and MobileNetV2.
+          \item Covers \textbf{125 butterfly \& skipper species} with spotlight conservation focus on rare Assam endemics.
+          \item Verified a \textbf{4,067-image clean dataset} across all 125 classes with zero data loss and 100\% reversible quarantine.
+          \item Paired AI inference with a cultural Assamese UI and 7-rank taxonomy store.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Future Scope \& Upgrades}
+        \begin{itemize}
+          \item \textbf{Pure JVM ONNX Runtime:} Complete migration to \texttt{onnxruntime} (declared in \texttt{pom.xml}) to remove the Python subprocess.
+          \item \textbf{Field Sighting Ledger (SQLite / JDBC):} Persist GPS coordinates, timestamps, and GeoJSON/CSV exports.
+          \item \textbf{Phase 3C Expert Verification:} Finalize the 55 remaining pairwise cluster reviews and retrain weights.
+          \item \textbf{Mobile Edge App (TFLite):} Deploy quantized weights to Android for live forest transect surveys.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 15: 10. REFERENCES & Q&A
+% ============================================================
+\begin{frame}{10. References \& Q\&A}{Section 10}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{block}{Technical \& Scientific References}
+        \begin{itemize}
+          \item \textbf{Oracle Java SE 17 / 21 Docs:} \texttt{com.sun.net.httpserver.HttpServer}, \texttt{javax.swing.SwingWorker}, \texttt{java.lang.ProcessBuilder}.
+          \item \textbf{Sandler et al. (2018):} \textit{MobileNetV2: Inverted Residuals and Linear Bottlenecks} (CVPR); TensorFlow/Keras Applications.
+          \item \textbf{Wang, Markert \& Everingham (2009):} Leeds Butterfly Dataset (10-class baseline).
+          \item \textbf{Assam Biodiversity Records:} 2024 description of \textit{Euthalia zubeengargi} (Panbari Reserve Forest); Wildlife Protection Act Schedule II (\textit{Teinopalpus imperialis}).
+          \item \textbf{Project Documentation:} \texttt{README.md}, \texttt{PROJECT\_DETAILS.md}, \texttt{presentation/process.md}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \fcolorbox{MugaGold}{DeepForest}{%
+        \begin{minipage}{0.92\linewidth}
+          \centering
+          \vspace{0.18cm}
+          \includegraphics[width=0.88\linewidth,height=2.6cm,keepaspectratio]{images/specimen_sample_troides_aeacus_golden_birdwing.jpg}\\[0.2cm]
+          {\LARGE\color{MugaGold}\textbf{Thank You!}}\\[0.12cm]
+          {\normalsize\color{white}\textbf{Questions \& Live Demo}}\\[0.2cm]
+          {\scriptsize\color{LightEmerald}Launch locally via \texttt{./run.sh} or \texttt{mvn exec:java}\\Open \texttt{http://localhost:8080}}
+          \vspace{0.18cm}
+        \end{minipage}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

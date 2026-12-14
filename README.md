@@ -13,7 +13,7 @@ For technical architecture details, API route specifications, and design choices
 ButterflyAI is designed as an end-to-end identification, taxonomy, and dataset research tool. Its core capabilities include:
 
 1. **Deep Learning Image Classification**
-   - Employs a fine-tuned MobileNetV2 convolutional neural network trained on more than 4,500 curated Lepidopteran images across 125 distinct species classes.
+   - Employs a fine-tuned MobileNetV2 convolutional neural network trained on 125 distinct Lepidopteran species classes (currently 4,067 active curated images across 3,095 training and 972 test samples following Phase 1 and Phase 3B dataset decontamination).
    - Processes input images through data augmentation layers (random rotation, zoom, horizontal flips) and normalized tensor inputs.
    - Delivers top ranked predictions with percentage confidence scores and ranked probability distributions.
 
@@ -21,28 +21,32 @@ ButterflyAI is designed as an end-to-end identification, taxonomy, and dataset r
    - Automatically retrieves full biological classification for every recognized species: Kingdom, Phylum, Class, Order, Family, Genus, and Species.
    - Displays ecological context including natural habitat preferences (such as primary rainforest canopy, riverine grasslands, or bamboo undergrowth) and documented geographic distribution across Indo-Malayan bioregions.
 
-3. **Interactive Local Web Interface**
-   - Responsive, dark-themed UI built with clean HTML5, CSS3, and modern JavaScript.
-   - Drag-and-drop photo uploading with immediate client-side image preview and dimension detection.
+3. **Interactive Local Web Interface (Assamese Cultural & Ecological Theme)**
+   - Responsive, light-toned UI inspired by Assam's heritage—featuring Warm Silk Ivory (`#FCFBF7`), Muga Silk Gold (`#C59B27`), Kaziranga Emerald (`#1B4D3E`), Phulam Gamusa Red (`#D62828`), and a vector Jaapi emblem—built with HTML5, CSS3, and modern JavaScript.
+   - Drag-and-drop photo uploading (PNG, JPG, JPEG, and full WebP support) with immediate client-side image preview and dimension detection.
    - Visual probability bars for top predictions and a one-click sample image browser for quick testing.
 
 4. **Embedded Desktop Server and Control Panel**
-   - Powered by an embedded Java `HttpServer` running directly inside the JVM without external web containers.
+   - Powered by an embedded Java `HttpServer` running directly inside the JVM without external web containers, with full MIME and header-level WebP support.
    - Includes a lightweight Java Swing controller window that handles port management, monitors background threads, and automatically opens the user's default browser on startup.
 
-5. **Automated Dataset Extraction and Structuring Pipeline**
-   - Includes `scripts/extract_structure_dataset.py`, which automates adding any new species to the dataset.
-   - Automatically searches multiple biological image queries, downloads candidates, filters out corrupt files using PIL verification, and enforces a minimum threshold of 30 clean images.
-   - Splits images into standard 80% training and 20% validation directories, formats file names sequentially (`0810001.jpg`, etc.), and updates labels and Java code automatically.
+5. **Dataset Audit, Decontamination & Human-Review Pipeline (`pipeline/`)**
+   - **Phase 1 (Backup, Audit & Reversible Quarantine)**: Automated snapshot backup (`backup_dataset.py`), SHA-256 duplicate/leakage detection, aspect-ratio checks, and MobileNetV2 visual screening (`audit_dataset.py`), plus atomic reversible quarantine (`quarantine_manager.py`, isolating 413 leakage and duplicate files).
+   - **Phase 2 (Quality & Biological Distribution Analysis)**: Generates per-species statistics, image quality diagnostics, and interactive HTML contact sheets (`phase2_analysis.py`) under `reports/phase2/`.
+   - **Phase 3A–3C (Human-in-the-Loop Cross-Species Review)**: Extracts mega-clusters (`generate_phase3a.py`, `validate_phase3_review.py`), executes reversible mega-cluster quarantine (`mega_cluster_quarantine_manager.py`, isolating 18 non-butterfly diagrams), and generates pairwise duplicate review contact sheets and validators (`generate_phase3c.py`, `validate_phase3c_review.py`) under `reports/phase3/`.
+   - Preserves all 125 authoritative species IDs in `pipeline/config/species_master.csv` and `model/labels.txt`.
 
 6. **Self-Contained Retraining Engine**
    - Includes `train_model.py` and `train.sh` for one-command model retraining.
    - Trains a two-phase transfer learning pipeline: frozen MobileNetV2 base followed by fine-tuning of upper convolutional layers with learning rate scheduling.
-   - Always builds from official ImageNet weights to prevent weight accumulation artifacts and catastrophic forgetting.
+   - Always builds from official ImageNet weights to prevent weight accumulation artifacts and catastrophic forgetting, saving both `.keras` and `.h5` weights locally.
 
 7. **Zero-Crash Dual Inference Engine**
-   - Primary: Fast Python bridge calling the trained MobileNetV2 native `.keras` neural network.
-   - Fallback: Built-in pure Java color distribution and visual feature extractor that guarantees the application remains responsive even if Python or model weights are missing.
+   - Primary: Fast Python bridge (`scripts/predict_image.py` / `predict_image.py`) loading `model/butterfly_species_model.keras` (or `.h5` fallback) via TensorFlow/Keras.
+   - Fallback: Built-in pure Java color distribution and visual feature extractor that guarantees the application remains responsive even if Python or local model weights are missing.
+
+8. **Legacy Dataset Extraction & Code Generation (`scripts/`)**
+   - Includes `scripts/extract_structure_dataset.py`, `scripts/download_and_structure_rare_species.py`, `scripts/restructure_dataset.py`, and `scripts/generate_java_species.py` for dataset structuring and Java species enum generation. *(Note: automated web scrapers must be paired with the `pipeline/` validation workflow to prevent dataset contamination.)*
 
 ---
 
@@ -312,7 +316,24 @@ To retrain MobileNetV2 on the updated dataset:
 **Retraining Details**:
 - Re-initializes from official ImageNet weights and builds a new classification head matching the updated class count.
 - Trains across all classes simultaneously to prevent catastrophic forgetting and avoid weight accumulation from previous runs.
-- Automatically saves the trained weights to `model/butterfly_species_model.keras` and updates `model/labels.txt`.
+- Automatically saves the trained weights locally to `model/butterfly_species_model.keras` and `model/butterfly_species_model.h5`, and updates `model/labels.txt`.
+- Large binary artifacts (`dataset/train/*`, `dataset/test/*`, `dataset/quarantine/`, `backups/`, `images/`, `target/`, `model/*.keras`, and `model/*.h5`) are excluded via `.gitignore` so the Git repository stays lightweight (~2.5 MB) while preserving directory structure (`.gitkeep`) and `model/labels.txt`.
+
+### 3. Auditing and Reviewing the Dataset (`pipeline/`)
+
+To audit the local dataset, inspect cross-species duplicates, or validate human review decisions:
+
+```bash
+# Run Phase 1 forensic contamination audit (read-only)
+.venv/bin/python pipeline/tools/audit_dataset.py
+
+# Run Phase 2 quality & species distribution analysis
+.venv/bin/python pipeline/tools/phase2_analysis.py
+
+# Generate / validate Phase 3C pairwise cross-species review ledger
+.venv/bin/python pipeline/tools/generate_phase3c.py
+.venv/bin/python pipeline/tools/validate_phase3c_review.py
+```
 
 ---
 
@@ -328,22 +349,38 @@ JAVA-AI-Project/
 │   ├── Species.java                   # Enumeration of all registered species (125 classes)
 │   └── DatasetPreparer.java           # Standalone dataset partitioning utility
 ├── src/main/resources/web/
-│   ├── index.html                     # Web application structure
-│   ├── styles.css                     # Dark nature theme and responsive styles
+│   ├── index.html                     # Web application structure (Assam cultural header & Jaapi SVG)
+│   ├── styles.css                     # Muga Silk Gold, Kaziranga Emerald & Gamusa Red theme
 │   └── app.js                         # Frontend controller and asynchronous API client
+├── pipeline/
+│   ├── config/
+│   │   └── species_master.csv         # Authoritative 125-species class ID & taxonomy master
+│   └── tools/
+│       ├── backup_dataset.py          # Phase 1 full pre-quarantine snapshot utility
+│       ├── audit_dataset.py           # SHA-256 duplicate, leakage & MobileNetV2 audit
+│       ├── quarantine_manager.py      # Reversible SHA-256-verified quarantine manager
+│       ├── phase2_analysis.py         # Distribution, conflict & image quality analyzer
+│       ├── generate_phase3a.py        # Mega-cluster visual contact sheet generator
+│       ├── validate_phase3_review.py  # Phase 3A human decision validator
+│       ├── mega_cluster_quarantine_manager.py # Phase 3B reversible mega-cluster quarantine
+│       ├── generate_phase3c.py        # Phase 3C pairwise cross-species review generator
+│       └── validate_phase3c_review.py # Phase 3C human decision validator
+├── reports/                           # Phase 1-3 forensic audits, CSV ledgers & HTML contact sheets
 ├── scripts/
 │   ├── extract_structure_dataset.py   # Automated image scraping, validation, and structuring
 │   ├── download_and_structure_rare_species.py # Dedicated downloader for Assam rare fauna
 │   ├── predict_image.py               # Python deep learning inference bridge
 │   ├── generate_java_species.py       # Code generator for Species.java and SpeciesInfo.java
 │   └── restructure_dataset.py         # Batch normalization utility for folder structures
-├── dataset/
-│   ├── train/                         # Structured training images partitioned by species (125 classes)
-│   └── test/                          # Structured test images partitioned by species (125 classes)
+├── dataset/                           # Local images & quarantine (only .gitkeep tracked in Git)
+│   ├── train/                         # Structured training images (125 classes, 3,095 active)
+│   ├── test/                          # Structured test images (125 classes, 972 active)
+│   └── quarantine/                    # Isolated non-butterfly & leakage images (431 local)
 ├── model/
-│   ├── butterfly_species_model.keras  # Trained MobileNetV2 weights (native Keras format)
-│   ├── butterfly_species_model.h5     # Trained MobileNetV2 weights (HDF5 format)
+│   ├── butterfly_species_model.keras  # Local trained weights (.gitignore)
+│   ├── butterfly_species_model.h5     # Local HDF5 trained weights (.gitignore)
 │   └── labels.txt                     # Ordered class labels matching model output nodes (125 classes)
+├── train_model.py                     # Two-phase MobileNetV2 transfer learning & fine-tuning script
 ├── predict_image.py                   # Root alias of inference bridge
 ├── build.sh                           # Build script for macOS and Linux
 ├── run.sh                             # Run script for macOS and Linux
