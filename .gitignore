@@ -59,3 +59,8 @@ dataset/test/*
 
 # Project documentation scratch / personal notes
 Next steps to take for our Final Year Project Jour 407f509216cd80bf871cc650f18c4c52.md
+**.fdb_latexmk
+**.fls
+**.out
+**.aux
+**.synctex.gz

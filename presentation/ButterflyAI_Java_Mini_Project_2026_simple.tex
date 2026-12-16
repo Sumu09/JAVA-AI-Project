@@ -1,0 +1,476 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}   % Classic Times/serif look for headings
+\usepackage{helvet}     % Clean readable sans-serif for body text
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+
+% ============================================================
+% Clean, Human-Made Color Palette (matching simple PPTX)
+% ============================================================
+\definecolor{SlideBg}{HTML}{F5F6F7}
+\definecolor{TitleGreen}{HTML}{0F291E}
+\definecolor{TealTitle}{HTML}{085A4C}
+\definecolor{Emerald}{HTML}{1B4D3E}
+\definecolor{ProblemRed}{HTML}{D62828}
+\definecolor{BodyInk}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{52606D}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+
+% Minimal Plain Theme (no heavy AI banners or boxed cards)
+\usetheme{default}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+\setbeamercolor{background canvas}{bg=SlideBg}
+\setbeamercolor{normal text}{fg=BodyInk}
+\setbeamercolor{itemize item}{fg=Emerald}
+\setbeamertemplate{itemize item}{\color{Emerald}\textbullet}
+\setbeamertemplate{navigation symbols}{}
+
+% Clean left-aligned serif title with thin gray rule underneath
+\setbeamertemplate{frametitle}{
+  \vspace{0.20cm}
+  {\rmfamily\Large\bfseries\color{TitleGreen}\insertframetitle}\par
+  \vspace{0.08cm}
+  {\color{RuleGray}\hrule height 0.7pt}
+}
+
+% Minimal bottom-right slide number
+\setbeamertemplate{footline}{
+  \hfill{\scriptsize\color{Emerald}\textbf{Slide \insertframenumber{} / \inserttotalframenumber}}\hspace{0.55cm}\vspace{0.22cm}
+}
+
+\newcommand{\subhead}[2][Emerald]{%
+  {\rmfamily\normalsize\bfseries\color{#1}#2}\par\vspace{0.08cm}%
+}
+
+\begin{document}
+
+% ============================================================
+% SLIDE 1: TITLE SLIDE
+% ============================================================
+{
+\setbeamercolor{background canvas}{bg=white}
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \centering
+  \vspace{0.25cm}
+  \includegraphics[height=1.7cm,keepaspectratio]{images/university_logo.jpg}\\[0.22cm]
+  {\large\color{BodyInk}Dibrugarh University Institute of Engineering \& Technology}\\[0.22cm]
+  {\rmfamily\Large\textbf{JAVA MINI PROJECT SEMINAR}}\\[0.06cm]
+  {\normalsize\color{MutedGray}7th Semester}\\[0.42cm]
+  {\rmfamily\Huge\bfseries\color{TealTitle}ButterflyAI:}\\
+  {\rmfamily\LARGE\bfseries\color{TealTitle}Rare Butterfly Species Classifier}\\[0.55cm]
+  \begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}
+    Champak Handique & (CSE-23-14) \\
+    Gargi Hatibaruah & (CSE-23-21) \\
+    Milinda Barua    & (CSE-23-41) \\
+  \end{tabular}
+\end{frame}
+}
+
+% ============================================================
+% SLIDE 2: TABLE OF CONTENTS
+% ============================================================
+\begin{frame}{Table of Contents}
+  \vspace{0.25cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.42cm}
+        \item[\textbf{\color{Emerald}01}] {\rmfamily\bfseries\color{TitleGreen} Introduction \& Problem Statement}
+        \item[\textbf{\color{Emerald}02}] {\rmfamily\bfseries\color{TitleGreen} Project Objectives}
+        \item[\textbf{\color{Emerald}03}] {\rmfamily\bfseries\color{TitleGreen} Technology Stack \& Requirements}
+        \item[\textbf{\color{Emerald}04}] {\rmfamily\bfseries\color{TitleGreen} System Design \& Workflow}
+        \item[\textbf{\color{Emerald}05}] {\rmfamily\bfseries\color{TitleGreen} Key Modules \& Features}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.42cm}
+        \item[\textbf{\color{Emerald}06}] {\rmfamily\bfseries\color{TitleGreen} Demo: Landing \& Image Upload}
+        \item[\textbf{\color{Emerald}07}] {\rmfamily\bfseries\color{TitleGreen} Demo: Species Detection \& Catalog}
+        \item[\textbf{\color{Emerald}08}] {\rmfamily\bfseries\color{TitleGreen} Testing \& Challenges Solved}
+        \item[\textbf{\color{Emerald}09}] {\rmfamily\bfseries\color{TitleGreen} Conclusion \& Future Scope}
+        \item[\textbf{\color{Emerald}10}] {\rmfamily\bfseries\color{TitleGreen} References \& Q\&A}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 3: INTRODUCTION & PROBLEM STATEMENT
+% (Problem Statement ABOVE, About the Project BELOW)
+% ============================================================
+\begin{frame}{Introduction \& Problem Statement}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \subhead[ProblemRed]{Problem Statement}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{0.05cm}
+        \item \textbf{Hard to Identify in Forests:} Assam reserves (Kaziranga, Dehing Patkai, Barail) have rare butterflies living high in trees or dense bamboo.
+        \item \textbf{Look-Alike Wing Patterns:} Many species share similar spots and colors, making manual identification difficult for students and beginners.
+        \item \textbf{No Internet \& Messy Data:} Remote forest sites lack internet, and raw web images often have duplicates and wrong labels.
+      \end{itemize}
+
+      \vspace{0.10cm}
+      \subhead[Emerald]{About the Project (ButterflyAI)}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{0.05cm}
+        \item \textbf{Java Desktop + Web App:} A Java program that opens a local web page where users upload a butterfly photo to identify it.
+        \item \textbf{125 Butterfly Species:} Covers common and rare species of Assam and Northeast India across 4 major families.
+        \item \textbf{Works Completely Offline:} Runs locally on a laptop with no internet or cloud service needed.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \subhead[TitleGreen]{Rare \& Endemic Assam Species Covered}
+      \vspace{0.04cm}
+      \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+          \centering
+          \includegraphics[width=\linewidth,height=1.55cm,keepaspectratio]{images/specimen_hero_and_sample_euthalia_zubeengargi.jpg}\\[0.04cm]
+          {\scriptsize\color{Emerald}\textbf{Zubeen's Baron}\\(\textit{E. zubeengargi})}\\
+          {\tiny\color{MutedGray}2024 Panbari Reserve discovery}\\[0.14cm]
+          \includegraphics[width=\linewidth,height=1.55cm,keepaspectratio]{images/specimen_sample_lamproptera_curius_dragontail.jpg}\\[0.04cm]
+          {\scriptsize\color{Emerald}\textbf{White Dragontail}\\(\textit{L. curius})}\\
+          {\tiny\color{MutedGray}Transparent stream swallowtail}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+          \centering
+          \includegraphics[width=\linewidth,height=1.55cm,keepaspectratio]{images/specimen_sample_teinopalpus_imperialis_kaiser_i_hind.jpg}\\[0.04cm]
+          {\scriptsize\color{Emerald}\textbf{Kaiser-i-Hind}\\(\textit{T. imperialis})}\\
+          {\tiny\color{MutedGray}Protected mountain swallowtail}\\[0.14cm]
+          \includegraphics[width=\linewidth,height=1.55cm,keepaspectratio]{images/specimen_sample_troides_aeacus_golden_birdwing.jpg}\\[0.04cm]
+          {\scriptsize\color{Emerald}\textbf{Golden Birdwing}\\(\textit{T. aeacus})}\\
+          {\tiny\color{MutedGray}Large rainforest swallowtail}
+        \end{column}
+      \end{columns}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 4: PROJECT OBJECTIVES
+% ============================================================
+\begin{frame}{Project Objectives}
+  \vspace{0.1cm}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \subhead{1. Identify 125 Butterfly Species}
+      Recognize butterfly photos across 125 species supporting common image formats (PNG, JPG, JPEG, and WebP).
+      \vspace{0.38cm}
+
+      \subhead{2. Simple Desktop + Web Interface}
+      Provide a small Java control window that starts a local web server and automatically opens the app in the browser.
+      \vspace{0.38cm}
+
+      \subhead{3. Reliable Offline Backup}
+      Use a trained AI model as the main predictor, with a built-in Java backup method so the app never crashes even without Python.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \subhead{4. Biological Details \& Habitat Info}
+      Show the butterfly's scientific classification (Kingdom to Species), Assam habitat notes, and a searchable 125-species guide.
+      \vspace{0.38cm}
+
+      \subhead{5. Clean \& Verified Dataset}
+      Remove duplicate photos, unrelated images, and train-test overlaps so model accuracy is honest and trustworthy.
+      \vspace{0.38cm}
+
+      \subhead{6. Easy Local Retraining}
+      Include a simple training script so new butterfly photos can be added and the model can be retrained locally.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 5: TECHNOLOGY STACK & REQUIREMENTS
+% ============================================================
+\begin{frame}{Technology Stack \& System Requirements}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Part of System} & \textbf{Tools \& Technologies Used} & \textbf{Why It Is Used} \\
+    \midrule
+    Core Programming & Java (JDK 17 / 21), Apache Maven & Runs the main app, organizes code, and manages builds \\
+    Desktop Launcher & Java Swing \& AWT (\texttt{JFrame}) & Shows status window, finds a free port, and opens browser \\
+    Built-in Web Server & Java's built-in \texttt{HttpServer} & Serves the web page and handles image uploads locally \\
+    Web Interface & HTML5, CSS3, JavaScript & Clean web UI for uploading photos and browsing the catalog \\
+    AI Recognition & Python 3.12, TensorFlow (MobileNetV2), Pillow & Pre-trained image model fine-tuned on 125 butterfly species \\
+    Species Database & Java Enums/Maps + \texttt{species\_master.csv} & Stores taxonomy and habitat offline (no external SQL needed) \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.18cm}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \subhead{IDE \& Laptop Requirements}
+      \begin{itemize}\setlength{\itemsep}{0.05cm}
+        \item Works in IntelliJ IDEA, Eclipse, or NetBeans using \texttt{pom.xml}.
+        \item Runs on macOS, Windows, or Linux with Java 17+ and Python 3.12.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \subhead{Local Web Routes (localhost:8080)}
+      \begin{itemize}\setlength{\itemsep}{0.05cm}
+        \item \texttt{GET /} — Loads the main web interface.
+        \item \texttt{GET /api/species} — Lists all 125 species.
+        \item \texttt{POST /api/classify} — Identifies an uploaded photo.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 6: SYSTEM DESIGN & WORKFLOW
+% ============================================================
+\begin{frame}{System Design \& Workflow}
+  \vspace{0.1cm}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.45cm and 0.45cm,
+    stepbox/.style={rectangle, rounded corners=2pt, draw=Emerald, line width=0.8pt, fill=white, text width=2.72cm, minimum height=1.75cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=Emerald}
+  ]
+    \node[stepbox] (s1) {\textbf{\color{TitleGreen}1. User Uploads Photo}\\[0.1cm]Browser web page\\Drag, drop, or paste\\Shows instant preview};
+    \node[stepbox, right=of s1] (s2) {\textbf{\color{TitleGreen}2. Java Web Server}\\[0.1cm]Receives image bytes\\Reads width \& height\\Saves temporary file};
+    \node[stepbox, right=of s2] (s3) {\textbf{\color{TitleGreen}3. AI Prediction}\\[0.1cm]Runs Python MobileNetV2\\(or Java backup if\\model is missing)};
+    \node[stepbox, right=of s3] (s4) {\textbf{\color{TitleGreen}4. Show Results}\\[0.1cm]Top-5 match scores\\Habitat in Assam\\Full scientific hierarchy};
+
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+  \end{tikzpicture}
+
+  \vspace{0.35cm}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \subhead{Swing Launcher}
+      \texttt{ButterflyClassifierApp} finds a free port starting at \texttt{8080}, starts the server in the background, and opens the browser.
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \subhead{Python AI Bridge}
+      Java calls \texttt{predict\_image.py}, resizes the photo to $224\times224$ pixels, and gets the top matching species scores.
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \subhead{Dataset \& Training}
+      \texttt{DatasetPreparer} splits images 80/20 for training/testing, and \texttt{train\_model.py} trains the model locally.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 7: KEY MODULES & FEATURES
+% ============================================================
+\begin{frame}{Key Modules \& Core Features}
+  \vspace{0.05cm}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \subhead{1. Easy Image Upload}
+      \begin{itemize}\setlength{\itemsep}{0.04cm}
+        \item Browse files, drag-and-drop, or paste from clipboard (\texttt{Ctrl+V}).
+        \item Supports JPG, PNG, and WebP photos with instant preview.
+      \end{itemize}
+      \vspace{0.14cm}
+
+      \subhead{2. Top-5 Match Percentages}
+      \begin{itemize}\setlength{\itemsep}{0.04cm}
+        \item Highlights the best matching species with a confidence bar.
+        \item Shows the top 5 closest matches to help with look-alike species.
+      \end{itemize}
+      \vspace{0.14cm}
+
+      \subhead{3. Scientific Details \& Habitat}
+      \begin{itemize}\setlength{\itemsep}{0.04cm}
+        \item Displays Family, Genus, Species, and full biological rank.
+        \item Includes Assam forest habitat notes for every butterfly.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \subhead{4. 125-Species Assam Catalog}
+      \begin{itemize}\setlength{\itemsep}{0.04cm}
+        \item Browse all 125 butterflies with photos and short notes.
+        \item Search by name or filter by family (Papilionidae, Nymphalidae, etc.).
+      \end{itemize}
+      \vspace{0.14cm}
+
+      \subhead{5. One-Click Rare Samples}
+      \begin{itemize}\setlength{\itemsep}{0.04cm}
+        \item Includes 6 ready-to-test rare Assam species (Zubeen's Baron, Kaiser-i-Hind, Dragontail, Golden Birdwing, etc.).
+      \end{itemize}
+      \vspace{0.14cm}
+
+      \subhead{6. Data Cleaning \& Retraining}
+      \begin{itemize}\setlength{\itemsep}{0.04cm}
+        \item Built-in audit scripts remove duplicate/broken photos cleanly and allow one-command retraining.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 8: DEMO & OUTPUT SCREENSHOTS (PART 1)
+% ============================================================
+\begin{frame}{Demo \& Output Screenshots: Home \& Upload}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{images/01_home_hero_landing_page.png}\\[0.15cm]
+      {\rmfamily\normalsize\bfseries\color{Emerald}Step 1: Home Page (localhost:8080)}\\[0.06cm]
+      {\scriptsize\color{BodyInk}Assam-inspired web design showing the featured \textit{Euthalia zubeengargi} butterfly and quick navigation to the classifier.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{images/03_identify_uploaded_image_preview.png}\\[0.15cm]
+      {\rmfamily\normalsize\bfseries\color{Emerald}Step 2: Uploaded Photo Preview}\\[0.06cm]
+      {\scriptsize\color{BodyInk}Shows an unseen test photo (\texttt{736 $\times$ 610 px}, \texttt{0.3 MB}) immediately on screen with Replace, Remove, and Identify buttons.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 9: DEMO & OUTPUT SCREENSHOTS (PART 2)
+% ============================================================
+\begin{frame}{Demo \& Output Screenshots: Live Species Detection}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{images/04_identify_species_detection_result_zubeens_baron.png}\\[0.15cm]
+      {\rmfamily\normalsize\bfseries\color{Emerald}Result 1: Zubeen's Baron (95.3\% Match)}\\[0.06cm]
+      {\scriptsize\color{BodyInk}Correctly identifies the unseen test image as \textit{Euthalia zubeengargi} with Top-5 scores, habitat notes, and classification.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{images/05_identify_sample_detection_result_kaiser_i_hind.png}\\[0.15cm]
+      {\rmfamily\normalsize\bfseries\color{Emerald}Result 2: Kaiser-i-Hind (54.1\% Match)}\\[0.06cm]
+      {\scriptsize\color{BodyInk}Tested with a built-in rare sample (\textit{Teinopalpus imperialis}); displays Papilionidae family and mountain forest habitat.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 10: DEMO & OUTPUT SCREENSHOTS (PART 3)
+% ============================================================
+\begin{frame}{Demo \& Output Screenshots: Assam Catalog \& Filter}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{images/06_assam_catalog_all_125_species.png}\\[0.15cm]
+      {\rmfamily\normalsize\bfseries\color{Emerald}125-Species Assam Butterfly Catalog}\\[0.06cm]
+      {\scriptsize\color{BodyInk}Displays all 125 species with verified photos, family tags, short notes, and a button to test any species directly.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth,height=3.95cm,keepaspectratio]{images/07_assam_catalog_filtered_papilionidae.png}\\[0.15cm]
+      {\rmfamily\normalsize\bfseries\color{Emerald}Search \& Family Filter (Papilionidae)}\\[0.06cm]
+      {\scriptsize\color{BodyInk}Users can search by common/scientific name or click family filters to view swallowtails like Tailed Jay and Golden Birdwing.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 11: TESTING & CHALLENGES SOLVED
+% ============================================================
+\begin{frame}{Testing \& Challenges Solved}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \subhead[ProblemRed]{Main Challenges \& How We Fixed Them}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{0.14cm}
+        \item \textbf{WebP Images Failed in Java:} Standard Java image tools could not read \texttt{.webp} files. We wrote a small header reader in Java so \texttt{.webp} uploads work smoothly.
+        \item \textbf{Duplicate \& Wrong Images in Dataset:} The raw 4,498-image folder had duplicates, train-test overlaps, and 18 non-butterfly diagrams. We safely moved 431 bad files into a reversible quarantine folder.
+        \item \textbf{Port \& Missing Model Errors:} If port \texttt{8080} is busy, Java automatically tries the next free port; if Python weights are missing, the Java backup takes over.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \subhead{How We Tested}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{0.06cm}
+        \item Checked all 125 species folders remain populated after cleanup.
+        \item Tested unseen test photos and built-in samples in the browser.
+        \item Verified clean builds via \texttt{./build.sh} and Maven.
+      \end{itemize}
+      \vspace{0.18cm}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}Xccc@{}}
+        \toprule
+        \textbf{Dataset Split} & \textbf{Before} & \textbf{Removed} & \textbf{Clean} \\
+        \midrule
+        Train (\texttt{train/}) & 3,277 & -182 & \textbf{3,095} \\
+        Test (\texttt{test/})   & 1,221 & -249 & \textbf{972} \\
+        Quarantine (backup)     & 0     & +431 & 431 \\
+        \midrule
+        \textbf{Active Total}   & 4,498 & ---  & \textbf{4,067} \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 12: CONCLUSION & FUTURE SCOPE
+% ============================================================
+\begin{frame}{Conclusion \& Future Scope}
+  \vspace{0.1cm}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \subhead{Conclusion}
+      \begin{itemize}\setlength{\itemsep}{0.22cm}
+        \item Built a working \textbf{offline Java + AI} application combining a Java desktop launcher, built-in web server, and MobileNetV2 recognition.
+        \item Supports \textbf{125 butterfly species} with special focus on rare species of Assam and Northeast India.
+        \item Cleaned and verified \textbf{4,067 dataset images} across all 125 classes with no empty folders.
+        \item Designed a simple, culturally inspired web interface showing Top-5 scores and habitat notes.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \subhead{Future Scope}
+      \begin{itemize}\setlength{\itemsep}{0.22cm}
+        \item \textbf{Run AI Inside Java Directly:} Use Java ONNX Runtime so Python does not need to be installed separately.
+        \item \textbf{Save Field Sightings:} Add a local database (SQLite) to save date, location/GPS, and notes for each sighting.
+        \item \textbf{Expert Review:} Review remaining look-alike image pairs with biologists to improve accuracy further.
+        \item \textbf{Android Mobile App:} Export a lightweight mobile model so researchers can use it on phones in the forest.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 13: REFERENCES & Q&A
+% ============================================================
+\begin{frame}{References \& Q\&A}
+  \vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \subhead{References}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{0.18cm}
+        \item \textbf{Java SE Documentation:} Swing GUI, built-in \texttt{HttpServer}, and file handling APIs.
+        \item \textbf{Sandler et al. (2018):} \textit{MobileNetV2} deep learning image classification architecture (TensorFlow/Keras).
+        \item \textbf{Wang, Markert \& Everingham (2009):} Leeds Butterfly Dataset (initial 10-species baseline).
+        \item \textbf{Assam Butterfly Records:} 2024 description of \textit{Euthalia zubeengargi} (Panbari Reserve Forest) and Schedule II species records.
+        \item \textbf{Project Files:} \texttt{README.md}, \texttt{PROJECT\_DETAILS.md}, and \texttt{presentation/process.md}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \vspace{0.3cm}
+      \includegraphics[width=0.85\linewidth,height=2.8cm,keepaspectratio]{images/specimen_sample_troides_aeacus_golden_birdwing.jpg}\\[0.3cm]
+      {\rmfamily\LARGE\bfseries\color{Emerald}Thank You!}\\[0.15cm]
+      {\normalsize\color{TitleGreen}\textbf{Questions \& Live Demo}}\\[0.2cm]
+      {\scriptsize\color{MutedGray}Run locally with \texttt{./run.sh} or \texttt{mvn exec:java}\\Open \texttt{http://localhost:8080}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
