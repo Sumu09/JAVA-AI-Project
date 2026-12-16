@@ -1,0 +1,403 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% ============================================================
+% Color Palette (Kaziranga Emerald & Clean Academic Neutral)
+% ============================================================
+\definecolor{Emerald}{HTML}{1B4D3E}
+\definecolor{DeepForest}{HTML}{0F291E}
+\definecolor{MugaGold}{HTML}{C59B27}
+\definecolor{SoftMint}{HTML}{EEF6F2}
+\definecolor{SoftCream}{HTML}{FAF7EF}
+\definecolor{RuleGray}{HTML}{CBD5E1}
+\definecolor{BodyInk}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{52606D}
+\definecolor{PassGreen}{HTML}{15803D}
+\definecolor{WarnAmber}{HTML}{B45309}
+\definecolor{MissRed}{HTML}{B91C1C}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Emerald,
+  urlcolor=Emerald
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+% \fancyhead[L]{\footnotesize\color{MutedGray}ButterflyAI — Model Evaluation \& Prediction Logbook}
+% \fancyhead[R]{\footnotesize\color{MutedGray}DUIET | 7th Semester Java Mini Project}
+\fancyfoot[C]{\footnotesize\color{Emerald}\textbf{Page \thepage}}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\secrule}{{\color{MugaGold}\hrule height 1pt}\vspace{0.22cm}}
+
+\begin{document}
+\color{BodyInk}
+
+% ============================================================
+% SECTION 1: HOW THE MODEL GENERATES A PREDICTION PERCENTAGE
+% ============================================================
+\section*{\color{DeepForest}How the Model Computes a Prediction Percentage}
+
+When a user uploads a butterfly photograph in the ButterflyAI web interface (\texttt{POST /api/classify}), the Java server (\texttt{ButterflyWebServer}) validates the image format (\texttt{PNG}, \texttt{JPG}, \texttt{JPEG}, or \texttt{WEBP}) and forwards the image to \texttt{SpeciesModel.predict()}, which invokes \texttt{scripts/predict\_image.py}. The prediction percentage is produced in four deterministic stages:
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.42cm,
+  box/.style={rectangle, rounded corners=3pt, draw=Emerald, thick, fill=SoftMint, text width=3.15cm, minimum height=1.50cm, align=center, font=\footnotesize},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=Emerald}
+]
+  \node[box] (a) {\textbf{1. Preprocessing}\\Convert to RGB\\Resize to $224\times224$\\Scale $[0,255]\!\to\![-1,1]$};
+  \node[box, right=of a] (b) {\textbf{2. MobileNetV2}\\Convolutional layers\\extract wing shape,\\veins, spots \& colors};
+  \node[box, right=of b] (c) {\textbf{3. Feature Pooling}\\Global Avg Pooling\\condenses patterns into\\1,280-D vector};
+  \node[box, right=of c] (d) {\textbf{4. Softmax Layer}\\125 raw logits $z_1\dots z_{125}$\\converted to probabilities\\summing to $100\%$};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c) -- (d);
+\end{tikzpicture}
+\end{center}
+
+\subsection*{\color{Emerald}Mathematical Conversion from Logits to Percentages (Softmax)}
+The final classification head (\texttt{Dense(125, activation="softmax")}) computes a raw similarity score (logit $z_i$) for each species $i \in \{1, \dots, 125\}$. The \textbf{Softmax} function exponentiates and normalizes these 125 scores so every prediction lies between $0\%$ and $100\%$ and all 125 percentages sum to $100\%$:
+\[
+P(\text{Species } i \mid \text{Image}) = \frac{e^{z_i}}{\sum_{j=1}^{125} e^{z_j}} \times 100\%
+\]
+
+\vspace{10pt}
+\noindent
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{\color{DeepForest}Why Does One Image Get 95.33\% While Another Gets 54.08\% or 27.88\%?}\\[0.08cm]
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \vspace{-13pt}
+  \item \textbf{High Confidence (e.g., \textit{Euthalia zubeengargi}, \texttt{95.33\%}):} Clear dorsal wing patterns strongly activate only class \texttt{081}'s learned filters. Because $e^{z_{81}}$ dominates the denominator $\sum e^{z_j}$, nearly all probability mass concentrates on \#1, leaving only \texttt{2.40\%} for its close relative \textit{Euthalia telchinia}.
+  \item \textbf{Moderate Confidence (e.g., \textit{Teinopalpus imperialis}, \texttt{54.08\%}):} The true class still scores highest ($z_{98}$ is \#1), but green/gold shading or specimen angle gives mild activation to other classes (\texttt{5.61\%}, \texttt{4.39\%}, \texttt{4.14\%}), splitting the remaining \texttt{45.92\%}.
+  \item \textbf{Low Confidence / Uncertainty (e.g., \textit{Troides aeacus} dorsal angle, \texttt{27.88\%}):} When distinctive hindwing markings are partially hidden or wings resemble related swallowtails, multiple classes receive comparable logits ($z_i$), signaling lower certainty—which is why ButterflyAI displays the \textbf{Top-5} ranked predictions rather than a single blind label.
+\end{itemize}
+\end{minipage}%
+
+% ============================================================
+% SECTION 2: DATASET CURATION & MODEL TRAINING DETAILS
+% ============================================================
+\section*{\color{DeepForest}Dataset Curation \& How the Model Was Trained}
+
+Before training, the raw 125-species image corpus (\textbf{4,498} images) underwent deterministic audit and reversible quarantine (\texttt{pipeline/tools/}) to remove train-test data leakage (\textbf{196} files), internal duplicates (\textbf{209} files), extreme aspect-ratio web banners (\textbf{8} files), and non-butterfly anatomy diagrams (\textbf{18} files). This left \textbf{4,065} active curated images on disk across all \textbf{125} species (\textbf{3,093} training images in \texttt{dataset/train/} and \textbf{972} test images in \texttt{dataset/test/}; \textbf{971} non-WebP test images loaded by TensorFlow's batch directory loader).
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Training Component (\texttt{train\_model.py})} & \textbf{Configuration Used on 125-Species Dataset} \\
+  \midrule
+  Base Architecture & \textbf{MobileNetV2} (\texttt{include\_top=False}, ImageNet pretrained weights) \\
+  Input Tensor & $224 \times 224 \times 3$ RGB, batch size \texttt{32}, shuffle seed \texttt{42}, \texttt{AUTOTUNE} prefetch \\
+  In-Model Augmentation & \texttt{RandomFlip("horizontal")}, \texttt{RandomRotation(0.15)}, \texttt{RandomZoom(0.1)} \\
+  Pixel Normalization & \texttt{layers.Rescaling(1.0 / 127.5, offset=-1.0)} $\rightarrow$ $[-1.0, 1.0]$ inside graph \\
+  Classification Head & \texttt{GlobalAveragePooling2D} $\rightarrow$ \texttt{Dropout(0.3)} $\rightarrow$ \texttt{Dense(125, softmax)} \\
+  \textbf{Phase 1: Feature Extraction} & \textbf{5 epochs}, base frozen (\texttt{trainable=False}), \texttt{Adam(lr=0.001)}, Sparse Categorical Crossentropy \\
+  \textbf{Phase 2: Fine-Tuning} & \textbf{6 epochs} (epochs 5–11), layers \texttt{100+} unfrozen, \texttt{Adam(lr=1e-4)}, \texttt{ReduceLROnPlateau(factor=0.5, patience=2)} \\
+  Exported Model Artifacts & \texttt{model/butterfly\_species\_model.keras}, \texttt{butterfly\_species\_model.h5}, \texttt{labels.txt} \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent
+\small
+\textbf{Why Two-Phase Training Was Used:} On the earlier 80-species development baseline (\texttt{handoff-14-Oct.md}), freezing the MobileNetV2 base (Phase 1) achieved \texttt{69.59\%} Top-1 test accuracy, while unfreezing upper convolutional layers (Phase 2) adapted filters to wing venation and spots, lifting accuracy to \texttt{77.82\%} Top-1 (\texttt{93.74\%} Top-5). Expanding further to \textbf{125} rarer regional classes produced the full-corpus benchmark below.
+
+% ============================================================
+% SECTION 3: OVERALL BENCHMARK SUMMARY ON UNSEEN TEST SPLIT
+% ============================================================
+\section*{\color{DeepForest}Overall Benchmark Summary on Unseen Test Split}
+
+To establish an honest baseline before examining individual voucher specimen logs, the trained 125-class MobileNetV2 model (\texttt{butterfly\_species\_model.keras}) was evaluated across all \textbf{971} TF-loaded unseen test images in \texttt{dataset/test/}:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.8cm}c>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Evaluation Metric} & \textbf{Measured Value} & \textbf{Interpretation} \\
+  \midrule
+  Total Unseen Test Images Evaluated & \textbf{971} (972 on disk) & Across all 125 species folders (1 \texttt{.webp} in class \texttt{054} skipped by TF loader) \\
+  \textbf{Top-1 Accuracy} (Exact Species Match) & \textbf{61.07\%} (593 / 971) & Over $76\times$ higher than random 125-class chance ($0.80\%$) \\
+  \textbf{Top-5 Accuracy} (True Species in Top 5) & \textbf{82.39\%} (800 / 971) & Correct species appears in Top-5 list for over 4 in 5 photos \\
+  Mean Top-1 Confidence (When Correct) & \textbf{75.16\%} & Strong separation on clear diagnostic wing features \\
+  Mean Top-1 Confidence (When Wrong) & \textbf{41.58\%} & Lower average confidence flags ambiguous or noisy inputs \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent
+\textit{Note:} Visual inspection of misclassified test items revealed that residual web-scraped noise in \texttt{dataset/test/} (such as non-butterfly images matched by keyword) reduces raw Top-1 accuracy; the Error Analysis section below documents specific examples observed during auditing.
+
+% ============================================================
+% SECTION 4: ZOOLOGY DIGITAL VOUCHER SPECIMEN LOGBOOK
+% ============================================================
+\section*{\color{DeepForest}Digital Voucher Specimen Register \& Prediction Log (12 Cases)}
+
+Following zoological voucher practice, each tested butterfly photograph is recorded with a \textbf{Digital Voucher ID} (\texttt{VCH-<class>-<seq>}), taxonomic family, habitat/life-stage context, and observed Top-1/Top-3 probabilities. Figure 1 shows six reference photo-vouchers from Assam and Northeast India included in the system.
+
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}cccccc@{}}
+  \includegraphics[width=0.145\textwidth,height=1.55cm,keepaspectratio]{images/specimen_test_upload_euthalia_zubeengargi.jpg} &
+  \includegraphics[width=0.145\textwidth,height=1.55cm,keepaspectratio]{images/specimen_sample_teinopalpus_imperialis_kaiser_i_hind.jpg} &
+  \includegraphics[width=0.145\textwidth,height=1.55cm,keepaspectratio]{images/specimen_sample_lamproptera_curius_dragontail.jpg} &
+  \includegraphics[width=0.145\textwidth,height=1.55cm,keepaspectratio]{images/specimen_sample_troides_aeacus_golden_birdwing.jpg} &
+  \includegraphics[width=0.145\textwidth,height=1.55cm,keepaspectratio]{images/specimen_sample_seseria_sambara_notched_flat.jpg} &
+  \includegraphics[width=0.145\textwidth,height=1.55cm,keepaspectratio]{images/specimen_sample_lethe_satyavati_pallid_forester.jpg} \\
+  \texttt{VCH-081-0117} & \texttt{VCH-098-0014} & \texttt{VCH-086-0001} & \texttt{VCH-079-0001} & \texttt{VCH-070-0004} & \texttt{VCH-046-0001} \\
+  \textit{E. zubeengargi} & \textit{T. imperialis} & \textit{L. curius} & \textit{T. aeacus} & \textit{S. sambara} & \textit{L. satyavati} \\
+\end{tabular}
+\end{center}
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.85cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{3.25cm}p{1.20cm}>{\raggedright\arraybackslash}p{4.10cm}@{}}
+  \toprule
+  \textbf{Voucher ID} & \textbf{Specimen \& Provenance} & \textbf{Top-1 Prediction (\%)} & \textbf{Top-2 \& Top-3 Runner-Ups (\%)} & \textbf{Result} & \textbf{How / Why This \% Occurred} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Voucher ID} & \textbf{Specimen \& Provenance} & \textbf{Top-1 Prediction (\%)} & \textbf{Top-2 \& Top-3 Runner-Ups (\%)} & \textbf{Result} & \textbf{How / Why This \% Occurred} \\
+  \midrule
+  \endhead
+  \texttt{VCH-081-0117} & \textit{Euthalia zubeengargi}\newline Nymphalidae (Adult, Panbari RF, 736$\times$610) & \textit{Euthalia zubeengargi}\newline \textbf{95.33\%} & \#2 \textit{E. telchinia} (2.40\%)\newline \#3 \textit{Darpa pteria} (0.40\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Clear dorsal olive marbling \& white patches; \#2 is same genus (\textit{Euthalia}). \\
+  \texttt{VCH-086-0029} & \textit{Lamproptera curius}\newline Papilionidae (Adult, stream, 1300$\times$956) & \textit{Lamproptera curius}\newline \textbf{99.55\%} & \#2 \textit{L. meges} (0.27\%)\newline \#3 \textit{L. doubledayi} (0.06\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Distinct transparent wing windows \& long tails; tiny split to sister species \textit{L. meges}. \\
+  \texttt{VCH-001-0002} & \textit{Danaus plexippus}\newline Nymphalidae (Pinned adult, 640$\times$453) & \textit{Danaus plexippus}\newline \textbf{99.98\%} & \#2 \textit{P. margherita} (0.01\%)\newline \#3 \textit{O. subvittatus} (0.00\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Clean pinned specimen; high-contrast orange \& black veins yield near-100\% logit. \\
+  \texttt{VCH-070-0003} & \textit{Seseria sambara}\newline Hesperiidae (Adult, forest edge, 500$\times$404) & \textit{Seseria sambara}\newline \textbf{96.50\%} & \#2 \textit{G. phisara} (1.08\%)\newline \#3 \textit{T. litigiosa} (0.50\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Sharp white band on dark wings; runner-ups are white-banded flats/sailers. \\
+  \texttt{VCH-024-0002} & \textit{Cethosia cyane}\newline Nymphalidae (Adult, 1300$\times$956) & \textit{Cethosia cyane}\newline \textbf{98.90\%} & \#2 \textit{Vanessa cardui} (0.37\%)\newline \#3 \textit{Danaus plexippus} (0.25\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Distinct lacewing orange-white scalloping strongly activates class \texttt{024}. \\
+  \texttt{VCH-004-0001} & \textit{Junonia coenia}\newline Nymphalidae (Adult, 480$\times$316) & \textit{Junonia coenia}\newline \textbf{99.86\%} & \#2 \textit{Papilio elephenor} (0.02\%)\newline \#3 \textit{Lycaena phlaeas} (0.01\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Prominent wing eyespots (ocelli) give unmistakable feature activation. \\
+  \texttt{VCH-058-0005} & \textit{Papilio paris}\newline Papilionidae (Adult, 675$\times$800) & \textit{Papilio paris}\newline \textbf{63.26\%} & \#2 \textit{P. elephenor} (18.04\%)\newline \#3 \textit{P. bootes} (16.82\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Iridescent hindwing patch picks \#1, while dark swallowtail shape splits 34.9\% to other \textit{Papilio}. \\
+  \texttt{VCH-119-0029} & \textit{Pyroneura margherita}\newline Hesperiidae (Adult, Margherita, 799$\times$533) & \textit{Pyroneura margherita}\newline \textbf{63.03\%} & \#2 \textit{O. subvittatus} (29.47\%)\newline \#3 \textit{Salanoemia sala} (1.78\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Small skipper on flower; orange-brown wing veins split 29.5\% with similar hopper. \\
+  \texttt{VCH-098-0014} & \textit{Teinopalpus imperialis}\newline Papilionidae (Montane $>$2000m, 996$\times$924) & \textit{Teinopalpus imperialis}\newline \textbf{54.08\%} & \#2 \textit{Poritia hewitsoni} (5.61\%)\newline \#3 \textit{Charaxes marmax} (4.39\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Angled specimen; green/gold scales match \#1 while spreading remainder across 124 classes. \\
+  \texttt{VCH-109-0029} & \textit{Tajuria maculata}\newline Lycaenidae (Larva stage, 320$\times$240) & \textit{Tajuria maculata}\newline \textbf{55.60\%} & \#2 \textit{G. agamemnon} (7.37\%)\newline \#3 \textit{Papilio paradoxa} (6.02\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Low-res larval-stage photo; model learned larval cues, though low res reduces \%. \\
+  \texttt{VCH-015-0002} & \textit{Anthene emolus}\newline Lycaenidae (Ventral adult, 421$\times$300) & \textit{Anthene emolus}\newline \textbf{33.22\%} & \#2 \textit{Arhopala oenea} (11.10\%)\newline \#3 \textit{Jamides caerulea} (9.80\%) & \textcolor{PassGreen}{\textbf{PASS (T1)}} & Small ventral-view blue; top 3 are all Lycaenidae blues sharing subtle underside striae. \\
+  \texttt{VCH-079-0006} & \textit{Troides aeacus}\newline Papilionidae (Dorsal adult, 1300$\times$1065) & \textit{Troides aeacus}\newline \textbf{27.88\%} & \#2 \textit{Byasa polla} (13.77\%)\newline \#3 \textit{Papilio slateri} (11.39\%) & \textcolor{WarnAmber}{\textbf{PASS (Low)}} & Dorsal view hides yellow hindwings; dark forewings split confidence across black swallowtails. \\
+  \bottomrule
+\end{longtable}
+\end{center}
+
+\newpage
+% ============================================================
+% SECTION 5: MODEL COMPARISON (MOBILENETV2 VS JAVA FALLBACK)
+% ============================================================
+\section*{\color{DeepForest}Architecture Comparison: MobileNetV2 vs. Java Fallback}
+
+ButterflyAI contains two inference paths inside \texttt{SpeciesModel.java}: (1) the primary \textbf{MobileNetV2} convolutional neural network (\texttt{scripts/predict\_image.py}) and (2) a pure Java backup (\texttt{predictFallback()}) used only when Python or model files are missing. For generic uploads without a class ID in the filename, the fallback computes average RGB values across sampled pixels and hashes them to an index using \texttt{abs((int)(avgR*31 + avgG*17 + avgB*7)) \% 125}.
+
+Table 2 compares both engines on the exact same voucher images (using generic RGB evaluation for fallback):
+
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Voucher Image (True Class)} & \textbf{Sampled Avg RGB} & \textbf{MobileNetV2 Prediction (\%)} & \textbf{Java RGB Fallback Prediction} & \textbf{Comparison Takeaway} \\
+  \midrule
+  \texttt{0810117.jpg} (\textit{E. zubeengargi}) & \texttt{(143, 132, 85)} & \textit{E. zubeengargi} (\textbf{95.33\%}) \textcolor{PassGreen}{[OK]} & \textit{Chilades lajus} (\texttt{027}) \textcolor{MissRed}{[Miss]} & CNN captures wing bands; RGB hash ignores shape. \\
+  \texttt{0860029.jpg} (\textit{L. curius}) & \texttt{(103, 125, 38)} & \textit{L. curius} (\textbf{99.55\%}) \textcolor{PassGreen}{[OK]} & \textit{Troides aeacus} (\texttt{079}) \textcolor{MissRed}{[Miss]} & Green foliage skews average RGB; CNN isolates wings. \\
+  \texttt{0010002.png} (\textit{D. plexippus}) & \texttt{(61, 34, 13)} & \textit{D. plexippus} (\textbf{99.98\%}) \textcolor{PassGreen}{[OK]} & \textit{Thoressa cerata} (\texttt{078}) \textcolor{MissRed}{[Miss]} & Black background lowers RGB average; CNN sees orange veins. \\
+  \texttt{0580005.jpg} (\textit{P. paris}) & \texttt{(85, 74, 65)} & \textit{P. paris} (\textbf{63.26\%}) \textcolor{PassGreen}{[OK]} & \textit{Graphium aristeus} (\texttt{094}) \textcolor{MissRed}{[Miss]} & CNN detects metallic blue-green scales despite mud background. \\
+  \texttt{1190029.jpg} (\textit{P. margherita}) & \texttt{(89, 112, 76)} & \textit{P. margherita} (\textbf{63.03\%}) \textcolor{PassGreen}{[OK]} & \textit{Troides aeacus} (\texttt{079}) \textcolor{MissRed}{[Miss]} & White flowers dominate RGB; CNN focuses on skipper body/veins. \\
+  \texttt{0150002.jpg} (\textit{A. emolus}) & \texttt{(110, 119, 73)} & \textit{A. emolus} (\textbf{33.22\%}) \textcolor{PassGreen}{[OK]} & \textit{Thoressa cerata} (\texttt{078}) \textcolor{MissRed}{[Miss]} & Even at low 33\% confidence, CNN ranks true Lycaenid \#1. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent
+\textbf{Conclusion from Comparison:} Across all tested generic specimens, \textbf{MobileNetV2} learns spatial wing geometry and scale textures, whereas average-RGB hashing is highly sensitive to background leaves/flowers and serves strictly as an offline crash-prevention fallback.
+
+% ============================================================
+% SECTION 6: ERROR ANALYSIS & MISCLASSIFICATION LOGS
+% ============================================================
+\section*{\color{DeepForest}Error Analysis \& Residual Dataset Findings}
+
+Inspecting failed predictions on \texttt{dataset/test/} reveals three concrete sources of error in the current 125-class model:
+
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Observed Case} & \textbf{True Label} & \textbf{Predicted Top-1 (\%)} & \textbf{Root Cause Observed} \\
+  \midrule
+  \texttt{0020023.png} (600$\times$390) & \textit{Heliconius charitonius} (Zebra Longwing) & \textit{Graphium macareus} (\textbf{55.37\%}); \#2 \textit{G. xenocles} (10.13\%) & \textbf{Convergent Stripe Pattern:} Side-profile black-and-cream striped wings visually mimic Asian \textit{Graphium} zebras. \\
+  \texttt{0340006.jpg} (1300$\times$956) & \textit{Graphium agamemnon} (Tailed Jay) & \textit{Graphium xenocles} (\textbf{77.16\%}); \#3 \textit{G. agamemnon} (1.69\%) & \textbf{Genus Look-Alike / Label Noise:} Pale-spotted nymphalid/swallowtail wing pattern in scraped image resembles \textit{Graphium xenocles}; true class ranked \#3 (Top-5 hit). \\
+  \texttt{0460008.png} (768$\times$768) & \textit{Lethe satyavati} & \textit{Plastingia naga} (\textbf{16.00\%}) & \textbf{Residual Test Noise + Uncertainty:} Non-butterfly illustration scraped via keyword ``Satyavati''; Softmax drops to 16\% indicating high model uncertainty. \\
+  \texttt{0980029.jpg} (1440$\times$1440) & \textit{Teinopalpus imperialis} & \textit{Byasa nevilli} (\textbf{82.26\%}) & \textbf{Residual Keyword Noise:} Anime jersey drawing scraped via keyword ``Kaiser''; highlights why Phase 3C test-split review is recommended. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\newpage
+% ============================================================
+% SECTION 7: COMPLETE 125-SPECIES TRAINED DATASET & EVALUATION LEDGER
+% ============================================================
+\section*{\color{DeepForest}Complete Trained Species Register (All 125 Species: 001--125)}
+
+Table 3 logs every butterfly and skipper species trained in \texttt{ButterflyAI} (\texttt{pipeline/config/species\_master.csv} and \texttt{model/labels.txt}), showing exact training and unseen test sample counts alongside observed per-species Top-1 hits, Top-5 hits, mean true-class probability, and peak test probability. (*Class \texttt{054} contains 10 images on disk including 1 \texttt{.webp} skipped by TensorFlow's batch directory loader, giving 9 evaluated images.)
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{3.30cm}>{\raggedright\arraybackslash}p{2.75cm}p{1.75cm}cccccc@{}}
+  \toprule
+  \textbf{ID} & \textbf{Scientific Name} & \textbf{Common Name} & \textbf{Family} & \textbf{Train} & \textbf{Test} & \textbf{Top-1} & \textbf{Top-5} & \textbf{Mean\%} & \textbf{Peak\%} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Scientific Name} & \textbf{Common Name} & \textbf{Family} & \textbf{Train} & \textbf{Test} & \textbf{Top-1} & \textbf{Top-5} & \textbf{Mean\%} & \textbf{Peak\%} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{001} & \textit{Danaus plexippus} & Monarch & Nymphalidae & 66 & 16 & 16/16 & 16/16 & 99.8\% & 100.0\% \\
+  \texttt{002} & \textit{Heliconius charitonius} & Zebra Longwing & Nymphalidae & 74 & 19 & 17/19 & 18/19 & 70.9\% & 97.8\% \\
+  \texttt{003} & \textit{Heliconius erato} & Red Passion & Nymphalidae & 49 & 12 & 12/12 & 12/12 & 93.9\% & 100.0\% \\
+  \texttt{004} & \textit{Junonia coenia} & Common Buckeye & Nymphalidae & 72 & 18 & 18/18 & 18/18 & 99.8\% & 100.0\% \\
+  \texttt{005} & \textit{Lycaena phlaeas} & Small Copper & Lycaenidae & 70 & 18 & 18/18 & 18/18 & 93.8\% & 99.9\% \\
+  \texttt{006} & \textit{Nymphalis antiopa} & Mourning Cloak & Nymphalidae & 80 & 20 & 20/20 & 20/20 & 96.8\% & 100.0\% \\
+  \texttt{007} & \textit{Papilio cresphontes} & Giant Swallowtail & Papilionidae & 71 & 18 & 18/18 & 18/18 & 98.0\% & 99.8\% \\
+  \texttt{008} & \textit{Pieris rapae} & Cabbage White & Pieridae & 44 & 11 & 11/11 & 11/11 & 93.4\% & 99.6\% \\
+  \texttt{009} & \textit{Vanessa atalanta} & Red Admiral & Nymphalidae & 72 & 18 & 18/18 & 18/18 & 97.0\% & 99.8\% \\
+  \texttt{010} & \textit{Vanessa cardui} & Painted Lady & Nymphalidae & 67 & 17 & 17/17 & 17/17 & 97.9\% & 100.0\% \\
+  \texttt{011} & \textit{Aeromachus pygmaeus} & Pygmy Scrub Hopper & Hesperiidae & 21 & 6 & 5/6 & 6/6 & 50.3\% & 84.4\% \\
+  \texttt{012} & \textit{Ampittia dioscorides} & Bush Hopper & Hesperiidae & 8 & 1 & 0/1 & 0/1 & 1.2\% & 1.2\% \\
+  \texttt{013} & \textit{Ancema blanka minturna} & Minturn Silverstreak & Lycaenidae & 20 & 11 & 5/11 & 10/11 & 44.6\% & 90.6\% \\
+  \texttt{014} & \textit{Ancema ctesia ctesia} & Bi-spot Royal & Lycaenidae & 18 & 10 & 5/10 & 10/10 & 39.2\% & 94.1\% \\
+  \texttt{015} & \textit{Anthene emolus emolus} & Ciliate Blue & Lycaenidae & 10 & 5 & 2/5 & 2/5 & 13.7\% & 34.1\% \\
+  \texttt{016} & \textit{Anthene lycaenina lycambes} & Pointed Ciliate Blue & Lycaenidae & 12 & 6 & 2/6 & 5/6 & 25.0\% & 79.6\% \\
+  \texttt{017} & \textit{Athyma perius} & Common Sergeant & Nymphalidae & 14 & 7 & 4/7 & 6/7 & 47.2\% & 93.4\% \\
+  \texttt{018} & \textit{Badamia exclamationis} & Brown Awl & Hesperiidae & 10 & 8 & 2/8 & 4/8 & 11.9\% & 40.6\% \\
+  \texttt{019} & \textit{Burara jaina} & Orange Awlet & Hesperiidae & 24 & 11 & 8/11 & 8/11 & 49.4\% & 98.4\% \\
+  \texttt{020} & \textit{Caleta elna noliteia} & Elbowed Pierrot & Lycaenidae & 10 & 6 & 4/6 & 5/6 & 57.1\% & 93.6\% \\
+  \texttt{021} & \textit{Catochrysops strabo strabo} & Forget-me-not & Lycaenidae & 6 & 3 & 1/3 & 3/3 & 20.9\% & 42.8\% \\
+  \texttt{022} & \textit{Celaenorrhinus aurivittata aurivittata} & Yellow-banded Flat & Hesperiidae & 20 & 11 & 6/11 & 9/11 & 43.5\% & 98.5\% \\
+  \texttt{023} & \textit{Celaenorrhinus leucocera} & Common Spotted Flat & Hesperiidae & 26 & 11 & 6/11 & 8/11 & 54.0\% & 98.3\% \\
+  \texttt{024} & \textit{Cethosia cyane} & Leopard Lacewing & Nymphalidae & 19 & 11 & 11/11 & 11/11 & 96.2\% & 99.9\% \\
+  \texttt{025} & \textit{Charaxes bernardus hierax} & Tawny Rajah & Nymphalidae & 14 & 7 & 1/7 & 5/7 & 11.3\% & 31.3\% \\
+  \texttt{026} & \textit{Charaxes marmax marmax} & Yellow Rajah & Nymphalidae & 14 & 8 & 7/8 & 8/8 & 58.3\% & 96.7\% \\
+  \texttt{027} & \textit{Chilades lajus lajus} & Lime Blue & Lycaenidae & 5 & 3 & 0/3 & 2/3 & 10.1\% & 18.4\% \\
+  \texttt{028} & \textit{Choaspes benjaminii japonica} & Indian Awlking & Hesperiidae & 20 & 5 & 3/5 & 3/5 & 45.4\% & 88.7\% \\
+  \texttt{029} & \textit{Cupitha purreea purreea} & Wax Dart & Hesperiidae & 13 & 5 & 1/5 & 2/5 & 10.7\% & 34.2\% \\
+  \texttt{030} & \textit{Elymnias hypermnestra undularis} & Common Palmfly & Nymphalidae & 3 & 2 & 0/2 & 0/2 & 0.3\% & 0.4\% \\
+  \texttt{031} & \textit{Elymnias nesaea} & Tiger Palmfly & Nymphalidae & 22 & 12 & 11/12 & 12/12 & 71.6\% & 99.6\% \\
+  \texttt{032} & \textit{Ethope himachala} & Dusky Diadem & Nymphalidae & 14 & 9 & 4/9 & 5/9 & 43.4\% & 97.0\% \\
+  \texttt{033} & \textit{Gerosis phisara phisara} & Great Yellow Sailer & Hesperiidae & 21 & 5 & 2/5 & 4/5 & 42.6\% & 95.7\% \\
+  \texttt{034} & \textit{Graphium agamemnon} & Tailed Jay & Papilionidae & 21 & 12 & 11/12 & 12/12 & 76.3\% & 98.7\% \\
+  \texttt{035} & \textit{Halpe aucma} & Gold-spotted Ace & Hesperiidae & 11 & 3 & 1/3 & 3/3 & 23.1\% & 32.3\% \\
+  \texttt{036} & \textit{Halpe kusala} & Plain Ace & Hesperiidae & 11 & 7 & 0/7 & 0/7 & 2.7\% & 4.4\% \\
+  \texttt{037} & \textit{Halpe porus porus} & Moore's Ace & Hesperiidae & 9 & 4 & 0/4 & 2/4 & 4.3\% & 11.8\% \\
+  \texttt{038} & \textit{Halpe zema zema} & Zema Ace & Hesperiidae & 22 & 5 & 3/5 & 5/5 & 24.6\% & 40.2\% \\
+  \texttt{039} & \textit{Hasora badra} & Common Awl & Hesperiidae & 32 & 17 & 8/17 & 11/17 & 35.5\% & 98.7\% \\
+  \texttt{040} & \textit{Heliophorus epicles latilimbata} & Purple Sapphire & Lycaenidae & 6 & 3 & 3/3 & 3/3 & 62.5\% & 80.2\% \\
+  \texttt{041} & \textit{Jamides caerulea} & Sky Blue & Lycaenidae & 18 & 9 & 6/9 & 9/9 & 45.7\% & 87.7\% \\
+  \texttt{042} & \textit{Jamides celeno} & Common Cerulean & Lycaenidae & 1 & 1 & 0/1 & 0/1 & 0.0\% & 0.0\% \\
+  \texttt{043} & \textit{Jamides elpis pseudelpis} & Glistening Cerulean & Lycaenidae & 12 & 7 & 0/7 & 5/7 & 7.0\% & 24.7\% \\
+  \texttt{044} & \textit{Lethe chandica flanona} & Angled Red Forester & Nymphalidae & 21 & 10 & 6/10 & 9/10 & 43.8\% & 94.8\% \\
+  \texttt{045} & \textit{Lethe mekara mekara} & Common Treebrown & Nymphalidae & 16 & 9 & 5/9 & 9/9 & 36.9\% & 67.1\% \\
+  \texttt{046} & \textit{Lethe satyavati} & Pallid Forester & Nymphalidae & 17 & 9 & 1/9 & 4/9 & 11.4\% & 53.5\% \\
+  \texttt{047} & \textit{Lethe vindhya vindhya} & Black Forester & Nymphalidae & 21 & 11 & 9/11 & 9/11 & 63.5\% & 97.8\% \\
+  \texttt{048} & \textit{Loxura atymnus continentalis} & Yamfly & Lycaenidae & 1 & 2 & 0/2 & 0/2 & 0.0\% & 0.0\% \\
+  \texttt{049} & \textit{Megisba malaya sikkima} & Malayan & Lycaenidae & 8 & 5 & 5/5 & 5/5 & 68.7\% & 88.3\% \\
+  \texttt{050} & \textit{Mooreana trichoneura pralaya} & Yellow Flat & Hesperiidae & 23 & 5 & 5/5 & 5/5 & 74.9\% & 96.9\% \\
+  \texttt{051} & \textit{Nacaduba kurava euplea} & Transparent 6-Line Blue & Lycaenidae & 19 & 11 & 1/11 & 9/11 & 9.3\% & 23.1\% \\
+  \texttt{052} & \textit{Neopithecops zalmora zalmora} & Common Quaker & Lycaenidae & 8 & 5 & 4/5 & 5/5 & 58.0\% & 94.7\% \\
+  \texttt{053} & \textit{Notocrypta curvifascia curvifascia} & Common Banded Demon & Hesperiidae & 18 & 4 & 1/4 & 3/4 & 24.3\% & 50.2\% \\
+  \texttt{054} & \textit{Notocrypta paralysos asawa} & Grass Demon & Hesperiidae & 26 & 9 (10*) & 2/9 & 8/9 & 26.4\% & 74.4\% \\
+  \texttt{055} & \textit{Ochus subvittatus subradiatus} & Tiger Hopper & Hesperiidae & 31 & 3 & 1/3 & 2/3 & 31.2\% & 85.0\% \\
+  \texttt{056} & \textit{Odontoptilum angulata angulata} & Chestnut Angle & Hesperiidae & 32 & 18 & 9/18 & 12/18 & 33.4\% & 97.0\% \\
+  \texttt{057} & \textit{Oriens gola pseudolus} & Common Dartlet & Hesperiidae & 25 & 12 & 6/12 & 11/12 & 26.5\% & 55.7\% \\
+  \texttt{058} & \textit{Papilio paris} & Paris Peacock & Papilionidae & 21 & 12 & 9/12 & 9/12 & 58.9\% & 99.7\% \\
+  \texttt{059} & \textit{Pithauria stramineipennis} & Light Straw Ace & Hesperiidae & 23 & 6 & 2/6 & 3/6 & 21.3\% & 90.0\% \\
+  \texttt{060} & \textit{Potanthus pseudomaesa} & Indian Dart & Hesperiidae & 27 & 3 & 3/3 & 3/3 & 59.3\% & 86.1\% \\
+  \texttt{061} & \textit{Prosotas aluta coelestis} & Banded Lineblue & Lycaenidae & 14 & 8 & 5/8 & 7/8 & 45.7\% & 99.2\% \\
+  \texttt{062} & \textit{Prosotas bhutea} & Bhutya Lineblue & Lycaenidae & 16 & 9 & 1/9 & 7/9 & 18.0\% & 78.8\% \\
+  \texttt{063} & \textit{Prosotas dubiosa indica} & Tailless Lineblue & Lycaenidae & 2 & 2 & 1/2 & 1/2 & 17.7\% & 35.3\% \\
+  \texttt{064} & \textit{Prosotas nora ardates} & Common Lineblue & Lycaenidae & 1 & 2 & 0/2 & 0/2 & 0.0\% & 0.1\% \\
+  \texttt{065} & \textit{Pseudocoladenia dan fabia} & Fulvous Pied Flat & Hesperiidae & 20 & 10 & 6/10 & 8/10 & 43.9\% & 91.0\% \\
+  \texttt{066} & \textit{Psolos fuligo subfasciatus} & Coon & Hesperiidae & 16 & 9 & 5/9 & 6/9 & 34.4\% & 79.3\% \\
+  \texttt{067} & \textit{Remelana jangala ravata} & Chocolate Royal & Lycaenidae & 17 & 3 & 2/3 & 2/3 & 49.5\% & 83.3\% \\
+  \texttt{068} & \textit{Sarangesa dasahara dasahara} & Common Small Flat & Hesperiidae & 15 & 4 & 1/4 & 4/4 & 29.1\% & 76.5\% \\
+  \texttt{069} & \textit{Sebastonyma dolopia} & Tufted Ace & Hesperiidae & 18 & 9 & 5/9 & 9/9 & 41.3\% & 68.6\% \\
+  \texttt{070} & \textit{Seseria sambara sambara} & Notched Flat & Hesperiidae & 19 & 11 & 7/11 & 8/11 & 47.8\% & 96.5\% \\
+  \texttt{071} & \textit{Spindasis lohita himalayanus} & Long-banded Silverline & Lycaenidae & 3 & 2 & 0/2 & 1/2 & 2.9\% & 5.8\% \\
+  \texttt{072} & \textit{Surendra quercetorum quercetorum} & Common Acacia Blue & Lycaenidae & 6 & 4 & 0/4 & 3/4 & 12.9\% & 24.2\% \\
+  \texttt{073} & \textit{Tagiades dynamicus ravi} & Ravi Snow Flat & Hesperiidae & 22 & 6 & 4/6 & 4/6 & 38.8\% & 94.4\% \\
+  \texttt{074} & \textit{Tagiades gana gana} & Suffused Snow Flat & Hesperiidae & 16 & 3 & 1/3 & 2/3 & 34.0\% & 80.7\% \\
+  \texttt{075} & \textit{Tagiades litigiosa litigiosa} & Water Snow Flat & Hesperiidae & 15 & 7 & 6/7 & 6/7 & 52.1\% & 88.3\% \\
+  \texttt{076} & \textit{Telicota bambusae bambusae} & Dark Palm Dart & Hesperiidae & 10 & 4 & 0/4 & 3/4 & 7.6\% & 22.4\% \\
+  \texttt{077} & \textit{Telicota colon} & Pale Palm Dart & Hesperiidae & 23 & 3 & 2/3 & 3/3 & 40.8\% & 53.2\% \\
+  \texttt{078} & \textit{Thoressa cerata} & Northern Spangle & Hesperiidae & 21 & 6 & 5/6 & 5/6 & 69.1\% & 97.0\% \\
+  \texttt{079} & \textit{Troides aeacus} & Golden Birdwing & Papilionidae & 19 & 10 & 10/10 & 10/10 & 74.3\% & 99.0\% \\
+  \texttt{080} & \textit{Yasuda tripunctata tripunctata} & Three-spot Silverstreak & Lycaenidae & 18 & 9 & 6/9 & 7/9 & 47.3\% & 89.9\% \\
+  \texttt{081} & \textit{Euthalia zubeengargi} & Zubeen's Baron & Nymphalidae & 104 & 26 & 23/26 & 26/26 & 65.6\% & 99.3\% \\
+  \texttt{082} & \textit{Papilio elephenor} & Yellow-crested Spangle & Papilionidae & 28 & 7 & 1/7 & 4/7 & 14.7\% & 35.6\% \\
+  \texttt{083} & \textit{Papilio paradoxa} & Great Blue Mime & Papilionidae & 28 & 7 & 5/7 & 7/7 & 42.9\% & 87.2\% \\
+  \texttt{084} & \textit{Papilio bootes} & Tailed Redbreast & Papilionidae & 28 & 5 & 3/5 & 5/5 & 45.3\% & 81.6\% \\
+  \texttt{085} & \textit{Papilio slateri} & Blue-striped Mime & Papilionidae & 28 & 7 & 4/7 & 6/7 & 49.3\% & 99.6\% \\
+  \texttt{086} & \textit{Lamproptera curius} & White Dragontail & Papilionidae & 28 & 7 & 6/7 & 7/7 & 69.4\% & 98.5\% \\
+  \texttt{087} & \textit{Lamproptera meges} & Green Dragontail & Papilionidae & 28 & 7 & 2/7 & 7/7 & 34.7\% & 77.4\% \\
+  \texttt{088} & \textit{Meandrusa payeni} & Yellow Gorgon & Papilionidae & 28 & 7 & 5/7 & 7/7 & 63.9\% & 99.7\% \\
+  \texttt{089} & \textit{Meandrusa lachinus} & Brown Gorgon & Papilionidae & 28 & 7 & 5/7 & 6/7 & 44.9\% & 87.5\% \\
+  \texttt{090} & \textit{Byasa crassipes} & Black Windmill & Papilionidae & 27 & 7 & 1/7 & 7/7 & 18.3\% & 54.4\% \\
+  \texttt{091} & \textit{Byasa nevilli} & Nevill's Windmill & Papilionidae & 27 & 7 & 5/7 & 6/7 & 31.8\% & 81.7\% \\
+  \texttt{092} & \textit{Byasa polla} & De Nic\'{e}ville's Windmill & Papilionidae & 28 & 6 & 2/6 & 2/6 & 28.9\% & 93.9\% \\
+  \texttt{093} & \textit{Graphium agetes} & Fourbar Swallowtail & Papilionidae & 27 & 7 & 6/7 & 7/7 & 65.1\% & 96.5\% \\
+  \texttt{094} & \textit{Graphium aristeus} & Chain Swordtail & Papilionidae & 28 & 7 & 7/7 & 7/7 & 83.0\% & 98.7\% \\
+  \texttt{095} & \textit{Graphium macareus} & Lesser Zebra & Papilionidae & 28 & 7 & 6/7 & 6/7 & 46.6\% & 68.4\% \\
+  \texttt{096} & \textit{Graphium xenocles} & Great Zebra & Papilionidae & 28 & 6 & 2/6 & 5/6 & 25.0\% & 74.0\% \\
+  \texttt{097} & \textit{Losaria doubledayi} & Common Clubtail & Papilionidae & 28 & 7 & 3/7 & 4/7 & 25.4\% & 80.5\% \\
+  \texttt{098} & \textit{Teinopalpus imperialis} & Kaiser-i-Hind & Papilionidae & 27 & 6 & 2/6 & 4/6 & 15.7\% & 60.2\% \\
+  \texttt{099} & \textit{Elymnias peali} & Peal's Palmfly & Nymphalidae & 27 & 7 & 5/7 & 6/7 & 44.4\% & 98.1\% \\
+  \texttt{100} & \textit{Euthalia telchinia} & Blue Baron & Nymphalidae & 27 & 5 & 0/5 & 4/5 & 4.0\% & 11.6\% \\
+  \texttt{101} & \textit{Charaxes delphis} & Jewelled Nawab & Nymphalidae & 28 & 7 & 2/7 & 4/7 & 16.9\% & 42.8\% \\
+  \texttt{102} & \textit{Pantoporia assamica} & Conjoined Lascar & Nymphalidae & 27 & 6 & 1/6 & 5/6 & 11.1\% & 35.2\% \\
+  \texttt{103} & \textit{Pantoporia bieti} & Tytler's Lascar & Nymphalidae & 27 & 5 & 1/5 & 3/5 & 21.9\% & 81.0\% \\
+  \texttt{104} & \textit{Chersonesia rahria} & Wavy Maplet & Nymphalidae & 27 & 7 & 7/7 & 7/7 & 79.8\% & 99.8\% \\
+  \texttt{105} & \textit{Athyma ranga} & Blackvein Sergeant & Nymphalidae & 28 & 7 & 6/7 & 6/7 & 57.3\% & 93.9\% \\
+  \texttt{106} & \textit{Athyma pravara} & Unbroken Sergeant & Nymphalidae & 28 & 5 & 2/5 & 5/5 & 43.2\% & 87.0\% \\
+  \texttt{107} & \textit{Athyma punctata} & White-bordered Sergeant & Nymphalidae & 27 & 6 & 1/6 & 5/6 & 19.0\% & 45.9\% \\
+  \texttt{108} & \textit{Polyura schreiber} & Blue Nawab & Nymphalidae & 28 & 7 & 6/7 & 7/7 & 63.0\% & 99.9\% \\
+  \texttt{109} & \textit{Tajuria maculata} & Spotted Royal & Lycaenidae & 28 & 7 & 3/7 & 3/7 & 22.2\% & 71.6\% \\
+  \texttt{110} & \textit{Tajuria cippus} & Peacock Royal & Lycaenidae & 28 & 7 & 6/7 & 7/7 & 51.9\% & 87.3\% \\
+  \texttt{111} & \textit{Pithecops fulgens} & Blue Quaker & Lycaenidae & 27 & 7 & 4/7 & 4/7 & 42.2\% & 90.0\% \\
+  \texttt{112} & \textit{Shijimia moorei} & Moore's Cupid & Lycaenidae & 28 & 7 & 0/7 & 4/7 & 11.2\% & 24.7\% \\
+  \texttt{113} & \textit{Arhopala silhetensis} & Sylhet Oakblue & Lycaenidae & 28 & 7 & 3/7 & 5/7 & 31.3\% & 78.3\% \\
+  \texttt{114} & \textit{Arhopala oenea} & Hewitson's Dull Oakblue & Lycaenidae & 28 & 7 & 0/7 & 2/7 & 4.7\% & 17.4\% \\
+  \texttt{115} & \textit{Simiskina phalena} & Broad-branded Brilliant & Lycaenidae & 26 & 7 & 3/7 & 5/7 & 35.3\% & 91.4\% \\
+  \texttt{116} & \textit{Udara selma} & Bi-coloured Hedge Blue & Lycaenidae & 26 & 6 & 3/6 & 3/6 & 24.8\% & 53.9\% \\
+  \texttt{117} & \textit{Poritia hewitsoni} & Common Gem & Lycaenidae & 28 & 7 & 6/7 & 6/7 & 72.2\% & 97.8\% \\
+  \texttt{118} & \textit{Capila pieridoides} & White Dawnfly & Hesperiidae & 28 & 7 & 3/7 & 5/7 & 27.4\% & 72.6\% \\
+  \texttt{119} & \textit{Pyroneura margherita} & Yellow-vein Lancer & Hesperiidae & 26 & 7 & 6/7 & 7/7 & 70.7\% & 97.3\% \\
+  \texttt{120} & \textit{Darpa pteria} & Snowy Angle & Hesperiidae & 27 & 7 & 1/7 & 6/7 & 23.6\% & 94.2\% \\
+  \texttt{121} & \textit{Hidari bhawani} & Veined Palmer & Hesperiidae & 27 & 7 & 0/7 & 3/7 & 4.9\% & 17.3\% \\
+  \texttt{122} & \textit{Plastingia naga} & Chequered Lancer & Hesperiidae & 27 & 6 & 5/6 & 5/6 & 50.3\% & 77.8\% \\
+  \texttt{123} & \textit{Salanoemia sala} & Maculate Lancer & Hesperiidae & 27 & 6 & 3/6 & 5/6 & 26.7\% & 64.7\% \\
+  \texttt{124} & \textit{Scobura woolletti} & Brown Forest Bob & Hesperiidae & 26 & 7 & 1/7 & 4/7 & 11.7\% & 35.9\% \\
+  \texttt{125} & \textit{Polytremis minuta} & Baby Swift & Hesperiidae & 28 & 7 & 4/7 & 5/7 & 32.8\% & 66.0\% \\
+\end{longtable}
+\end{center}
+
+\end{document}
